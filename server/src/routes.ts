@@ -1,0 +1,235 @@
+import { networkInterfaces } from 'node:os';
+import type { FastifyInstance } from 'fastify';
+import { bearerToken, checkPassword, issueToken, loginAllowed, verifyToken } from './auth.js';
+import { config } from './config.js';
+import { HttpError } from './errors.js';
+import { createGameData, type GameEngine } from './game.js';
+import * as store from './store.js';
+import type { GameMode } from './types.js';
+import { IMAGE_MIME_TYPES, MAX_UPLOAD_BYTES, saveImage } from './uploads.js';
+import {
+  asObject,
+  optImagePath,
+  optString,
+  parseId,
+  reqDifficulty,
+  reqInt,
+  reqIntArray,
+  reqString,
+  type Obj,
+} from './validate.js';
+
+const PUBLIC_API_PATHS = new Set(['/api/login', '/api/health']);
+
+function parseQuestionInput(o: Obj): store.QuestionInput {
+  const text = optString(o, 'text', 'Питання', 1000);
+  const imagePath = optImagePath(o, 'imagePath', 'Картинка питання');
+  const answerText = optString(o, 'answerText', 'Відповідь', 1000);
+  const answerImagePath = optImagePath(o, 'answerImagePath', 'Картинка відповіді');
+  if (!text && !imagePath) throw new HttpError(400, 'Додайте до питання текст або картинку');
+  if (!answerText && !answerImagePath) {
+    throw new HttpError(400, 'Додайте до відповіді текст або картинку');
+  }
+  return {
+    text,
+    imagePath,
+    answerText,
+    answerImagePath,
+    difficulty: reqDifficulty(o, 'difficulty'),
+    points: reqInt(o, 'points', 'Бали', 1, 100000),
+  };
+}
+
+function parseQuizInput(o: Obj): store.QuizInput {
+  return {
+    title: reqString(o, 'title', 'Назва', 120),
+    timerSeconds: reqInt(o, 'timerSeconds', 'Час на питання (с)', 5, 600),
+    categoryIds: reqIntArray(o, 'categoryIds', 'Категорії', 60),
+  };
+}
+
+function lanUrls(): string[] {
+  const urls: string[] = [];
+  for (const list of Object.values(networkInterfaces())) {
+    for (const item of list ?? []) {
+      if (item.family === 'IPv4' && !item.internal) urls.push(`http://${item.address}:${config.port}`);
+    }
+  }
+  return urls;
+}
+
+export { lanUrls };
+
+export function registerRoutes(app: FastifyInstance, engine: GameEngine): void {
+  // ---------- авторизація ----------
+
+  app.addHook('onRequest', async (req) => {
+    const path = req.url.split('?')[0];
+    if (!path.startsWith('/api/') || PUBLIC_API_PATHS.has(path)) return;
+    if (!verifyToken(bearerToken(req.headers.authorization))) {
+      throw new HttpError(401, 'Потрібен вхід');
+    }
+  });
+
+  app.get('/api/health', async () => ({ ok: true }));
+
+  app.post('/api/login', async (req) => {
+    if (!loginAllowed(req.ip)) throw new HttpError(429, 'Забагато спроб. Спробуйте за хвилину.');
+    const body = asObject(req.body);
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!checkPassword(password)) throw new HttpError(401, 'Невірний пароль');
+    return { token: issueToken() };
+  });
+
+  app.get('/api/info', async () => ({ urls: lanUrls(), port: config.port }));
+
+  // ---------- картинки ----------
+
+  app.addContentTypeParser(
+    IMAGE_MIME_TYPES,
+    { parseAs: 'buffer', bodyLimit: MAX_UPLOAD_BYTES },
+    (_req, body, done) => done(null, body),
+  );
+
+  app.post('/api/upload', { bodyLimit: MAX_UPLOAD_BYTES }, async (req) => {
+    return { path: await saveImage(req.body) };
+  });
+
+  // ---------- бібліотека ----------
+
+  app.get('/api/categories', async () => store.listCategories());
+
+  app.post('/api/categories', async (req) => {
+    const name = reqString(asObject(req.body), 'name', 'Назва', 80);
+    return store.createCategory(name);
+  });
+
+  app.put('/api/categories/:id', async (req) => {
+    const id = parseId((req.params as Obj).id);
+    store.renameCategory(id, reqString(asObject(req.body), 'name', 'Назва', 80));
+    return { ok: true };
+  });
+
+  app.delete('/api/categories/:id', async (req) => {
+    store.deleteCategory(parseId((req.params as Obj).id));
+    return { ok: true };
+  });
+
+  app.post('/api/categories/:id/questions', async (req) => {
+    const id = parseId((req.params as Obj).id);
+    return store.createQuestion(id, parseQuestionInput(asObject(req.body)));
+  });
+
+  app.put('/api/questions/:id', async (req) => {
+    const id = parseId((req.params as Obj).id);
+    return store.updateQuestion(id, parseQuestionInput(asObject(req.body)));
+  });
+
+  app.delete('/api/questions/:id', async (req) => {
+    store.deleteQuestion(parseId((req.params as Obj).id));
+    return { ok: true };
+  });
+
+  // ---------- квізи ----------
+
+  app.get('/api/quizzes', async () => store.listQuizzes());
+
+  app.get('/api/quizzes/:id', async (req) => store.getQuiz(parseId((req.params as Obj).id)));
+
+  app.post('/api/quizzes', async (req) => store.saveQuiz(null, parseQuizInput(asObject(req.body))));
+
+  app.put('/api/quizzes/:id', async (req) => {
+    const id = parseId((req.params as Obj).id);
+    return store.saveQuiz(id, parseQuizInput(asObject(req.body)));
+  });
+
+  app.delete('/api/quizzes/:id', async (req) => {
+    store.deleteQuiz(parseId((req.params as Obj).id));
+    return { ok: true };
+  });
+
+  // ---------- учасники та історія ----------
+
+  app.get('/api/participants', async () => store.listSavedParticipants());
+
+  app.delete('/api/participants/:id', async (req) => {
+    store.deleteSavedParticipant(parseId((req.params as Obj).id));
+    return { ok: true };
+  });
+
+  app.get('/api/games', async () => store.listGames());
+
+  // ---------- гра ----------
+
+  app.get('/api/game', async () => ({ game: engine.view('host') }));
+
+  app.post('/api/game/start', async (req) => {
+    const body = asObject(req.body);
+    const quizId = parseId(body.quizId);
+    const mode: GameMode = body.mode === 'teams' ? 'teams' : 'individual';
+    if (!Array.isArray(body.participants) || body.participants.length === 0) {
+      throw new HttpError(400, 'Додайте хоча б одного учасника');
+    }
+    if (body.participants.length > 40) throw new HttpError(400, 'Забагато учасників (максимум 40)');
+    const seen = new Set<string>();
+    const participants: store.NewParticipant[] = body.participants.map((item: unknown) => {
+      const o = asObject(item);
+      const name = reqString(o, 'name', 'Ім’я', 40);
+      const key = name.toLowerCase();
+      if (seen.has(key)) throw new HttpError(400, `Учасник «${name}» доданий двічі`);
+      seen.add(key);
+      const members = optString(o, 'members', 'Склад команди', 200);
+      return { name, members: mode === 'teams' && members ? members : null };
+    });
+
+    if (engine.hasActiveGame()) throw new HttpError(409, 'Гра вже йде. Спершу завершіть поточну.');
+    const quiz = store.loadQuizForPlay(quizId);
+    const created = store.createGame(quiz.id, quiz.title, mode, participants);
+    engine.begin(
+      createGameData({
+        gameId: created.gameId,
+        quizTitle: quiz.title,
+        mode,
+        timerSeconds: quiz.timerSeconds,
+        participants: created.participants,
+        categories: quiz.categories,
+      }),
+    );
+    return { game: engine.view('host') };
+  });
+
+  app.post('/api/game/:action', async (req) => {
+    const action = (req.params as Obj).action;
+    const body = req.body === undefined || req.body === null ? {} : asObject(req.body);
+    switch (action) {
+      case 'open':
+        engine.open(parseId(body.questionId));
+        break;
+      case 'pause':
+        engine.pause();
+        break;
+      case 'resume':
+        engine.resume();
+        break;
+      case 'select':
+        engine.select(body.participantId === null ? null : parseId(body.participantId));
+        break;
+      case 'judge':
+        if (typeof body.correct !== 'boolean') throw new HttpError(400, 'Вкажіть correct: true або false');
+        engine.judge(body.correct);
+        break;
+      case 'close':
+        engine.close();
+        break;
+      case 'finish':
+        engine.finish();
+        break;
+      case 'dismiss':
+        engine.dismiss();
+        break;
+      default:
+        throw new HttpError(404, 'Невідома дія');
+    }
+    return { game: engine.view('host') };
+  });
+}
