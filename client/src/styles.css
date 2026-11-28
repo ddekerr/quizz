@@ -724,8 +724,10 @@ button.score-item:disabled {
   color: var(--primary-contrast);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
 }
-.score-item.selected .score.negative {
+.score-item.selected .score.negative,
+.score-item.selected .members {
   color: inherit;
+  opacity: 0.85;
 }
 .score-item.answered {
   opacity: 0.5;

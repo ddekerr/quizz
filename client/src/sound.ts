@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import type { GameEventType } from './types';
 
-const KEY = 'quizz.sound';
+// Окремий ключ для вікна проєктора, щоб звук не лунав двічі, коли обидва вікна відкриті в одному браузері.
+const KEY = window.location.pathname.startsWith('/projector') ? 'quizz.sound.projector' : 'quizz.sound';
 const listeners = new Set<() => void>();
 
 let enabled = false;

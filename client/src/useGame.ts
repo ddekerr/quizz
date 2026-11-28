@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, getToken } from './api';
 import { playSound } from './sound';
 import type { ActiveView, GameView } from './types';
@@ -107,6 +107,20 @@ export function useGameSounds(game: GameView | null | undefined, now: number): v
   useEffect(() => {
     if (secondsLeft !== null && secondsLeft > 0 && secondsLeft <= 5) playSound('tick');
   }, [secondsLeft]);
+}
+
+/** Дії ведучого над грою (екран ведучого й пульт). Помилки сервера повертаються текстом. */
+export function useHostActions() {
+  const [error, setError] = useState('');
+  const act = useCallback(async (action: string, body: Record<string, unknown> = {}) => {
+    setError('');
+    try {
+      await api.gameAction(action, body);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не вдалося виконати дію');
+    }
+  }, []);
+  return { act, error };
 }
 
 export function formatTime(ms: number): string {
