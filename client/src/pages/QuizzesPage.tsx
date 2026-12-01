@@ -4,6 +4,7 @@ import { Link } from '../router';
 import {
   MAX_CATEGORIES_PER_STAGE,
   QUESTIONS_PER_CATEGORY,
+  stageMultiplier,
   stageSizes,
   type CategoryDto,
   type QuizDto,
@@ -133,7 +134,7 @@ function QuizEditor(props: {
           </ol>
           <p className="muted small">
             {sizes.length > 1
-              ? `Категорій більше ${MAX_CATEGORIES_PER_STAGE}, тож гра піде в ${sizes.length} етапи(ів): ${sizes.join(' + ')}. Наступний етап відкривається, коли закриті всі питання попередніх.`
+              ? `Категорій більше ${MAX_CATEGORIES_PER_STAGE}, тож гра піде в ${sizes.length} етапи(ів): ${sizes.join(' + ')}. Наступний етап відкривається, коли закриті всі питання попередніх. Бали за етапами: ${sizes.map((_, i) => `×${stageMultiplier(i)}`).join(', ')}.`
               : 'Усі категорії поміщаються на одному екрані.'}
           </p>
         </>

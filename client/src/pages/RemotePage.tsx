@@ -1,5 +1,5 @@
 import { clearToken } from '../api';
-import { FinalScreen, QuestionPanel, ScoreBar } from '../components/GameParts';
+import { FinalScreen, QuestionPanel, ScoreBar, stageLabel } from '../components/GameParts';
 import { SoundToggle, ThemeToggle } from '../components/Toggles';
 import { useGameSounds, useGameState, useHostActions, useServerNow } from '../useGame';
 
@@ -21,9 +21,7 @@ export function RemotePage() {
       <div className="game-top">
         <span className="title">{game ? game.quizTitle : 'Пульт'}</span>
         {game && game.stageCount > 1 && game.phase !== 'finished' && (
-          <span className="pill">
-            Етап {game.stageIndex + 1}/{game.stageCount}
-          </span>
+          <span className="pill">{stageLabel(game)}</span>
         )}
         <span className={`conn${connected ? ' on' : ''}`} />
         <span className="spacer" />

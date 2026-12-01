@@ -13,6 +13,11 @@ export function stageSizes(count: number, max = MAX_CATEGORIES_PER_STAGE): numbe
   return Array.from({ length: stages }, (_, i) => base + (i < extra ? 1 : 0));
 }
 
+/** Множник балів етапу: перший ×1, другий ×2, третій ×4, далі подвоєння (×8, ×16…). */
+export function stageMultiplier(stageIndex: number): number {
+  return 2 ** Math.max(0, stageIndex);
+}
+
 export function splitStages<T>(items: T[], max = MAX_CATEGORIES_PER_STAGE): T[][] {
   const result: T[][] = [];
   let offset = 0;

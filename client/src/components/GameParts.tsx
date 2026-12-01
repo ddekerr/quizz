@@ -4,6 +4,13 @@ import { formatTime, remainingMs } from '../useGame';
 
 const ROWS = 5;
 
+/** Підпис етапу: «Етап 2/3 · бали ×2». Для гри з одним етапом повертає порожній рядок. */
+export function stageLabel(game: GameView): string {
+  if (game.stageCount <= 1) return '';
+  const base = `Етап ${game.stageIndex + 1}/${game.stageCount}`;
+  return game.stageMultiplier > 1 ? `${base} · бали ×${game.stageMultiplier}` : base;
+}
+
 // ---------- Дошка питань ----------
 
 export function Board(props: { game: GameView; onOpen?: (questionId: number) => void }) {

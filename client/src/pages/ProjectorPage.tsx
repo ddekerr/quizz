@@ -1,4 +1,4 @@
-import { Board, FinalScreen, QuestionPanel, ScoreBar } from '../components/GameParts';
+import { Board, FinalScreen, QuestionPanel, ScoreBar, stageLabel } from '../components/GameParts';
 import { SoundToggle, ThemeToggle } from '../components/Toggles';
 import { useGameSounds, useGameState, useServerNow } from '../useGame';
 
@@ -29,7 +29,12 @@ export function ProjectorPage() {
         {game === undefined && <div className="idle">{connected ? 'Завантаження…' : 'Підключення до сервера…'}</div>}
         {game === null && <div className="idle">Очікуємо початку гри…</div>}
 
-        {game && game.phase === 'board' && <Board game={game} />}
+        {game && game.phase === 'board' && (
+          <>
+            {game.stageCount > 1 && <div className="stage-strip">{stageLabel(game)}</div>}
+            <Board game={game} />
+          </>
+        )}
         {game && game.phase === 'question' && active && <QuestionPanel active={active} now={now} />}
         {game && game.phase === 'finished' && <FinalScreen game={game} />}
       </div>

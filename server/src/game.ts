@@ -1,5 +1,5 @@
 import { HttpError } from './errors.js';
-import { splitStages } from './stages.js';
+import { splitStages, stageMultiplier } from './stages.js';
 import type {
   ActiveState,
   ActiveView,
@@ -27,7 +27,17 @@ export function createGameData(args: {
     mode: args.mode,
     timerMs: args.timerSeconds * 1000,
     participants: args.participants,
-    stages: splitStages(args.categories),
+    // Множник етапу застосовується до балів одразу, тож дошка, питання й нарахування
+    // завжди використовують однакові значення, а знімок гри в базі містить фактичні бали.
+    stages: splitStages(args.categories).map((stage, stageIndex) =>
+      stage.map((category) => ({
+        ...category,
+        questions: category.questions.map((q) => ({
+          ...q,
+          points: q.points * stageMultiplier(stageIndex),
+        })),
+      })),
+    ),
     stageIndex: 0,
     phase: 'board',
     active: null,
@@ -256,6 +266,7 @@ export class GameEngine {
       phase: d.phase,
       stageIndex: d.stageIndex,
       stageCount: d.stages.length,
+      stageMultiplier: stageMultiplier(d.stageIndex),
       categories: stage.map((c) => ({
         id: c.id,
         name: c.name,

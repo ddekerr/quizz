@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
-import { Board, FinalScreen, QuestionPanel, ScoreBar } from '../components/GameParts';
+import { Board, FinalScreen, QuestionPanel, ScoreBar, stageLabel } from '../components/GameParts';
 import { Shell } from '../components/Shell';
 import { SoundToggle, ThemeToggle } from '../components/Toggles';
 import { Link } from '../router';
@@ -239,11 +239,7 @@ function HostGame(props: { game: GameView; connected: boolean; offset: number })
           ← Меню
         </Link>
         <span className="title">{game.quizTitle}</span>
-        {game.stageCount > 1 && !finished && (
-          <span className="pill">
-            Етап {game.stageIndex + 1}/{game.stageCount}
-          </span>
-        )}
+        {game.stageCount > 1 && !finished && <span className="pill">{stageLabel(game)}</span>}
         <span className={`conn${props.connected ? ' on' : ''}`} title={props.connected ? 'Підключено' : 'Немає зв’язку'} />
         <span className="spacer" />
         <button className="btn btn-sm" onClick={() => window.open('/projector', 'quizz-projector')}>

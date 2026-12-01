@@ -118,6 +118,8 @@ export interface GameView {
   phase: GamePhase;
   stageIndex: number;
   stageCount: number;
+  /** Множник балів поточного етапу (бали в categories і active уже помножені). */
+  stageMultiplier: number;
   categories: {
     id: number;
     name: string;

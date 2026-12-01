@@ -121,6 +121,8 @@ export interface GameView {
   phase: GamePhase;
   stageIndex: number;
   stageCount: number;
+  /** Множник балів поточного етапу (бали в categories і active уже помножені). */
+  stageMultiplier: number;
   categories: {
     id: number;
     name: string;
@@ -130,6 +132,11 @@ export interface GameView {
   active: ActiveView | null;
   allClosed: boolean;
   lastEvent: { seq: number; type: GameEventType } | null;
+}
+
+/** Множник балів етапу (дзеркало server/src/stages.ts): ×1, ×2, ×4, ×8… */
+export function stageMultiplier(stageIndex: number): number {
+  return 2 ** Math.max(0, stageIndex);
 }
 
 /** Розбиття на етапи (дзеркало server/src/stages.ts), потрібне для підказки в конструкторі. */
