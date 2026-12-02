@@ -134,9 +134,15 @@ export interface GameView {
   lastEvent: { seq: number; type: GameEventType } | null;
 }
 
-/** Множник балів етапу (дзеркало server/src/stages.ts): ×1, ×2, ×4, ×8… */
+const STAGE_MULTIPLIERS = [1, 2, 3, 5, 8, 12, 18, 27, 40, 60];
+
+/** Множник балів етапу (дзеркало server/src/stages.ts): ×1, ×2, ×3, ×5, ×8, ×12… */
 export function stageMultiplier(stageIndex: number): number {
-  return 2 ** Math.max(0, stageIndex);
+  const index = Math.max(0, Math.floor(stageIndex));
+  if (index < STAGE_MULTIPLIERS.length) return STAGE_MULTIPLIERS[index];
+  let value = STAGE_MULTIPLIERS[STAGE_MULTIPLIERS.length - 1];
+  for (let i = STAGE_MULTIPLIERS.length; i <= index; i++) value = Math.round(value * 1.5);
+  return value;
 }
 
 /** Розбиття на етапи (дзеркало server/src/stages.ts), потрібне для підказки в конструкторі. */
