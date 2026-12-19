@@ -36,22 +36,34 @@ export function bearerToken(header: string | undefined): string | null {
   return match ? match[1].trim() : null;
 }
 
-// Проста обмежувальна лічильна схема для спроб входу: 10 спроб на хвилину з однієї адреси.
-const attempts = new Map<string, { count: number; resetAt: number }>();
+// Проста лічильна схема обмеження частоти: не більше max запитів на хвилину з однієї адреси.
+type Limiter = (ip: string) => boolean;
+const limiters: Map<string, { count: number; resetAt: number }>[] = [];
 
-export function loginAllowed(ip: string): boolean {
-  const now = Date.now();
-  const entry = attempts.get(ip);
-  if (!entry || entry.resetAt < now) {
-    attempts.set(ip, { count: 1, resetAt: now + 60_000 });
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= 10;
+function makeLimiter(max: number): Limiter {
+  const attempts = new Map<string, { count: number; resetAt: number }>();
+  limiters.push(attempts);
+  return (ip) => {
+    const now = Date.now();
+    const entry = attempts.get(ip);
+    if (!entry || entry.resetAt < now) {
+      attempts.set(ip, { count: 1, resetAt: now + 60_000 });
+      return true;
+    }
+    entry.count += 1;
+    return entry.count <= max;
+  };
 }
+
+/** Спроби входу ведучого: 10 на хвилину. */
+export const loginAllowed = makeLimiter(10);
+/** Спроби приєднання гравців: 20 на хвилину (кожен телефон має власну адресу). */
+export const joinAllowed = makeLimiter(20);
 
 setInterval(() => {
   const now = Date.now();
   for (const [token, expires] of sessions) if (expires < now) sessions.delete(token);
-  for (const [ip, entry] of attempts) if (entry.resetAt < now) attempts.delete(ip);
+  for (const attempts of limiters) {
+    for (const [ip, entry] of attempts) if (entry.resetAt < now) attempts.delete(ip);
+  }
 }, 10 * 60_000).unref();

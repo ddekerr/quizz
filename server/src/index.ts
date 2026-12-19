@@ -7,7 +7,7 @@ import { HttpError } from './errors.js';
 import { GameEngine } from './game.js';
 import { attachHub } from './hub.js';
 import { lanUrls, registerRoutes } from './routes.js';
-import { saveGame, takeActiveGame } from './store.js';
+import { addGameParticipant, saveGame, takeActiveGame } from './store.js';
 
 if (!config.password) {
   console.error(
@@ -28,7 +28,7 @@ app.setErrorHandler((error: FastifyError, req, reply) => {
   return reply.status(500).send({ error: 'Внутрішня помилка сервера' });
 });
 
-const engine = new GameEngine(saveGame);
+const engine = new GameEngine(saveGame, addGameParticipant);
 const resumed = takeActiveGame();
 if (resumed) {
   engine.restore(resumed);

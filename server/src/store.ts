@@ -350,6 +350,14 @@ export function createGame(
   return createGameTx(quizId, quizTitle, mode, participants);
 }
 
+/** Додає учасника, що приєднався вже під час гри (з телефона), і повертає його id. */
+export function addGameParticipant(gameId: number, name: string): number {
+  const info = db
+    .prepare('INSERT INTO game_participants (game_id, name, members, score) VALUES (?, ?, NULL, 0)')
+    .run(gameId, name);
+  return Number(info.lastInsertRowid);
+}
+
 const saveGameTx = db.transaction((data: GameData, finished: boolean) => {
   db.prepare('UPDATE games SET state_json = ?, status = ?, finished_at = ? WHERE id = ?').run(
     JSON.stringify(data),

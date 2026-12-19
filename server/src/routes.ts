@@ -1,6 +1,13 @@
 import { networkInterfaces } from 'node:os';
 import type { FastifyInstance } from 'fastify';
-import { bearerToken, checkPassword, issueToken, loginAllowed, verifyToken } from './auth.js';
+import {
+  bearerToken,
+  checkPassword,
+  issueToken,
+  joinAllowed,
+  loginAllowed,
+  verifyToken,
+} from './auth.js';
 import { config } from './config.js';
 import { HttpError } from './errors.js';
 import { createGameData, type GameEngine } from './game.js';
@@ -19,7 +26,7 @@ import {
   type Obj,
 } from './validate.js';
 
-const PUBLIC_API_PATHS = new Set(['/api/login', '/api/health']);
+const PUBLIC_API_PATHS = new Set(['/api/login', '/api/health', '/api/join']);
 
 function parseQuestionInput(o: Obj): store.QuestionInput {
   const text = optString(o, 'text', 'Питання', 1000);
@@ -79,6 +86,22 @@ export function registerRoutes(app: FastifyInstance, engine: GameEngine): void {
     const password = typeof body.password === 'string' ? body.password : '';
     if (!checkPassword(password)) throw new HttpError(401, 'Невірний пароль');
     return { token: issueToken() };
+  });
+
+  // Приєднання гравця з телефона (без пароля ведучого). Відкрите, лише поки ведучий показує QR-код.
+  // З токеном від попереднього приєднання повертає того самого гравця.
+  app.post('/api/join', async (req) => {
+    if (!joinAllowed(req.ip)) throw new HttpError(429, 'Забагато спроб. Спробуйте за хвилину.');
+    const body = asObject(req.body);
+    const token = typeof body.token === 'string' && body.token ? body.token : undefined;
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    if (name.length > 40) throw new HttpError(400, 'Ім’я задовге (максимум 40 символів)');
+    if (token && !name && engine.playerIdByToken(token) === null) {
+      throw new HttpError(404, 'Сеанс застарів. Приєднайтеся знову.');
+    }
+    if (!token && !name) throw new HttpError(400, 'Введіть ім’я або назву команди');
+    const joined = engine.joinPlayer(name, token);
+    return { token: joined.token, name: joined.name };
   });
 
   app.get('/api/info', async () => ({ urls: lanUrls(), port: config.port }));
@@ -167,9 +190,8 @@ export function registerRoutes(app: FastifyInstance, engine: GameEngine): void {
     const body = asObject(req.body);
     const quizId = parseId(body.quizId);
     const mode: GameMode = body.mode === 'teams' ? 'teams' : 'individual';
-    if (!Array.isArray(body.participants) || body.participants.length === 0) {
-      throw new HttpError(400, 'Додайте хоча б одного учасника');
-    }
+    // Порожній список дозволено: гравці можуть приєднатися самі за QR-кодом.
+    if (!Array.isArray(body.participants)) throw new HttpError(400, 'Некоректний список учасників');
     if (body.participants.length > 40) throw new HttpError(400, 'Забагато учасників (максимум 40)');
     const seen = new Set<string>();
     const participants: store.NewParticipant[] = body.participants.map((item: unknown) => {
@@ -223,6 +245,15 @@ export function registerRoutes(app: FastifyInstance, engine: GameEngine): void {
         break;
       case 'finish':
         engine.finish();
+        break;
+      case 'join-open': {
+        const url = reqString(body, 'url', 'Адреса', 200);
+        if (!/^https?:\/\/\S+$/.test(url)) throw new HttpError(400, 'Некоректна адреса для приєднання');
+        engine.setJoin(true, url);
+        break;
+      }
+      case 'join-close':
+        engine.setJoin(false);
         break;
       case 'dismiss':
         engine.dismiss();
