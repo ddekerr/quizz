@@ -14,6 +14,7 @@
   "scripts": {
     "start": "node scripts/start.mjs",
     "build": "npm run build -w client && npm run build -w server",
-    "dev": "node scripts/dev.mjs"
+    "dev": "node scripts/dev.mjs",
+    "seed": "npm run seed -w server"
   }
 }
