@@ -1,7 +1,7 @@
 import { clearToken } from '../api';
 import { FinalScreen, QuestionPanel, ScoreBar, stageLabel } from '../components/GameParts';
 import { SoundToggle, ThemeToggle } from '../components/Toggles';
-import { useGameSounds, useGameState, useHostActions, useServerNow } from '../useGame';
+import { useGameSounds, useGameState, useHostActions, useJoinCandidates, useServerNow } from '../useGame';
 
 function logout(): void {
   clearToken();
@@ -15,6 +15,21 @@ export function RemotePage() {
   const active = game?.active ?? null;
   const now = useServerNow(offset, active?.status === 'running');
   useGameSounds(game, now);
+  const candidates = useJoinCandidates(game?.join.url ?? null);
+
+  function toggleJoin() {
+    if (!game) return;
+    if (game.join.open) {
+      void act('join-close');
+      return;
+    }
+    const url = game.join.url ?? candidates[0];
+    if (!url) {
+      window.alert('Не вдалося визначити адресу для приєднання.');
+      return;
+    }
+    void act('join-open', { url });
+  }
 
   return (
     <div className="remote">
@@ -25,6 +40,11 @@ export function RemotePage() {
         )}
         <span className={`conn${connected ? ' on' : ''}`} />
         <span className="spacer" />
+        {game && game.phase !== 'finished' && (
+          <button className={`btn btn-sm${game.join.open ? ' btn-primary' : ''}`} onClick={toggleJoin}>
+            📱 QR
+          </button>
+        )}
         <SoundToggle />
         <ThemeToggle />
         <button className="btn btn-sm btn-ghost" onClick={logout}>

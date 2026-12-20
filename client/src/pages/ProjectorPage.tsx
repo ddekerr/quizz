@@ -1,4 +1,5 @@
 import { Board, FinalScreen, QuestionPanel, ScoreBar, stageLabel } from '../components/GameParts';
+import { JoinOverlay } from '../components/JoinOverlay';
 import { SoundToggle, ThemeToggle } from '../components/Toggles';
 import { useGameSounds, useGameState, useServerNow } from '../useGame';
 
@@ -40,6 +41,7 @@ export function ProjectorPage() {
       </div>
 
       {game && <ScoreBar game={game} className="projector-scores" />}
+      {game && <JoinOverlay game={game} />}
     </div>
   );
 }

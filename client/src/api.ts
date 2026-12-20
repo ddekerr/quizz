@@ -37,6 +37,33 @@ export function clearToken(): void {
   }
 }
 
+// Токен гравця, що приєднався з телефона (окремо від токена ведучого).
+const PLAYER_KEY = 'quizz.player';
+
+export function getPlayerToken(): string | null {
+  try {
+    return localStorage.getItem(PLAYER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setPlayerToken(token: string): void {
+  try {
+    localStorage.setItem(PLAYER_KEY, token);
+  } catch {
+    // сховище недоступне — гравець приєднається знову після перезавантаження
+  }
+}
+
+export function clearPlayerToken(): void {
+  try {
+    localStorage.removeItem(PLAYER_KEY);
+  } catch {
+    // ігноруємо
+  }
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -74,6 +101,9 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 export const api = {
   login: (password: string) => request<{ token: string }>('POST', '/api/login', { password }),
+  /** Приєднання гравця: за ім’ям або (повторно) за токеном. */
+  join: (body: { name?: string; token?: string }) =>
+    request<{ token: string; name: string }>('POST', '/api/join', body),
   info: () => request<{ urls: string[]; port: number }>('GET', '/api/info'),
 
   categories: () => request<CategoryDto[]>('GET', '/api/categories'),

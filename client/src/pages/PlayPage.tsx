@@ -5,7 +5,7 @@ import { Shell } from '../components/Shell';
 import { SoundToggle, ThemeToggle } from '../components/Toggles';
 import { Link } from '../router';
 import type { GameMode, GameView, NewParticipant, QuizDto, SavedParticipant } from '../types';
-import { useGameSounds, useGameState, useHostActions, useServerNow } from '../useGame';
+import { useGameSounds, useGameState, useHostActions, useJoinCandidates, useServerNow } from '../useGame';
 
 function messageOf(err: unknown): string {
   return err instanceof Error ? err.message : 'Сталася помилка';
@@ -194,7 +194,11 @@ function Setup() {
                   </button>
                 </li>
               ))}
-              {list.length === 0 && <p className="muted">Додайте хоча б одного учасника.</p>}
+              {list.length === 0 && (
+                <p className="muted">
+                  Можна нікого не додавати: гравці приєднаються самі за QR-кодом під час гри.
+                </p>
+              )}
             </ul>
           </section>
 
@@ -202,7 +206,7 @@ function Setup() {
           <div>
             <button
               className="btn btn-primary btn-lg"
-              disabled={busy || quizId === null || list.length === 0}
+              disabled={busy || quizId === null}
               onClick={start}
             >
               Почати гру
@@ -224,6 +228,21 @@ function HostGame(props: { game: GameView; connected: boolean; offset: number })
   useGameSounds(game, now);
 
   const finished = game.phase === 'finished';
+  const candidates = useJoinCandidates(game.join.url);
+  const phones = game.participants.filter((p) => p.phone).length;
+
+  function toggleJoin() {
+    if (game.join.open) {
+      void act('join-close');
+      return;
+    }
+    const url = game.join.url ?? candidates[0];
+    if (!url) {
+      window.alert('Не вдалося визначити адресу комп’ютера в локальній мережі. Відкрийте застосунок за його адресою в мережі (див. консоль сервера).');
+      return;
+    }
+    void act('join-open', { url });
+  }
 
   function finishGame() {
     const message = game.allClosed
@@ -245,6 +264,11 @@ function HostGame(props: { game: GameView; connected: boolean; offset: number })
         <button className="btn btn-sm" onClick={() => window.open('/projector', 'quizz-projector')}>
           📽 Екран проєктора
         </button>
+        {!finished && (
+          <button className={`btn btn-sm${game.join.open ? ' btn-primary' : ''}`} onClick={toggleJoin}>
+            📱 {game.join.open ? 'Сховати QR' : 'QR для гравців'}
+          </button>
+        )}
         <SoundToggle />
         <ThemeToggle />
         {!finished && (
@@ -253,6 +277,29 @@ function HostGame(props: { game: GameView; connected: boolean; offset: number })
           </button>
         )}
       </div>
+
+      {game.join.open && !finished && (
+        <div className="join-banner">
+          <span>
+            📱 QR показано на проєкторі · гравців з телефонами: <strong>{phones}</strong>
+          </span>
+          {candidates.length > 1 ? (
+            <select
+              value={game.join.url ?? ''}
+              onChange={(e) => void act('join-open', { url: e.target.value })}
+              title="Адреса, яку кодує QR"
+            >
+              {candidates.map((url) => (
+                <option key={url} value={url}>
+                  {url}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <code>{game.join.url}</code>
+          )}
+        </div>
+      )}
 
       <div className="game-stage">
         {game.phase === 'board' && (

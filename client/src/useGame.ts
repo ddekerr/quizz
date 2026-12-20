@@ -123,6 +123,30 @@ export function useHostActions() {
   return { act, error };
 }
 
+/**
+ * Можливі адреси сторінки приєднання: поточна (якщо ведучий відкрив застосунок не через localhost)
+ * та адреси комп’ютера в локальній мережі. Поточна вибрана адреса (якщо є) завжди в списку.
+ */
+export function useJoinCandidates(currentUrl: string | null): string[] {
+  const [urls, setUrls] = useState<string[]>([]);
+  useEffect(() => {
+    const here = window.location;
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(here.hostname);
+    const list: string[] = isLocal ? [] : [`${here.origin}/join`];
+    api
+      .info()
+      .then((info) => {
+        for (const base of info.urls) {
+          const url = `${base}/join`;
+          if (!list.includes(url)) list.push(url);
+        }
+        setUrls([...list]);
+      })
+      .catch(() => setUrls(list));
+  }, []);
+  return currentUrl && !urls.includes(currentUrl) ? [currentUrl, ...urls] : urls;
+}
+
 export function formatTime(ms: number): string {
   const total = Math.ceil(ms / 1000);
   const minutes = Math.floor(total / 60);

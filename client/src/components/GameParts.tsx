@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { DIFFICULTY_LABELS, type ActiveView, type GameView, type Participant } from '../types';
+import { DIFFICULTY_LABELS, type ActiveView, type GameView, type ParticipantView } from '../types';
 import { formatTime, remainingMs } from '../useGame';
 
 const ROWS = 5;
@@ -90,6 +90,23 @@ export function QuestionPanel(props: {
         </div>
       )}
 
+      {active.selectedName && !revealed && (
+        <div className="answering">
+          🎤 Відповідає: <strong>{active.selectedName}</strong>
+        </div>
+      )}
+
+      {active.buzzes.length > 0 && !revealed && (
+        <div className="buzz-list">
+          {active.buzzes.map((b, i) => (
+            <span key={b.participantId} className={`buzz-chip${i === 0 ? ' first' : ''}`}>
+              {i === 0 ? '🥇' : `${i + 1}.`} {b.name}
+              {i > 0 && <em> +{b.lagMs} мс</em>}
+            </span>
+          ))}
+        </div>
+      )}
+
       {active.answer && (
         <div className={`answer${hiddenFromAudience ? ' hidden-from-audience' : ''}`}>
           <div className="label">
@@ -128,7 +145,7 @@ export function ScoreBar(props: {
         const selected = active?.selectedId === p.id;
         const pickable = canPick && !answered;
         const className = `score-item${selected ? ' selected' : ''}${answered ? ' answered' : ''}${pickable ? ' pickable' : ''}`;
-        const body = <ScoreBody participant={p} />;
+        const body = <ScoreBody participant={p} showPhone={Boolean(onPick)} />;
         if (!onPick) {
           return (
             <div key={p.id} className={className}>
@@ -151,10 +168,13 @@ export function ScoreBar(props: {
   );
 }
 
-function ScoreBody({ participant }: { participant: Participant }) {
+function ScoreBody({ participant, showPhone }: { participant: ParticipantView; showPhone: boolean }) {
   return (
     <>
-      <div className="name">{participant.name}</div>
+      <div className="name">
+        {showPhone && participant.phone ? '📱 ' : ''}
+        {participant.name}
+      </div>
       {participant.members && <div className="members">{participant.members}</div>}
       <div className={`score${participant.score < 0 ? ' negative' : ''}`}>{participant.score}</div>
     </>
@@ -172,7 +192,11 @@ export function FinalScreen(props: { game: GameView; children?: ReactNode }) {
 
   return (
     <div className="final">
-      <h1>🏆 {winners.length > 1 ? 'Переможці' : 'Переможець'}: {winners.map((w) => w.name).join(', ')}</h1>
+      <h1>
+        {winners.length === 0
+          ? 'Гру завершено'
+          : `🏆 ${winners.length > 1 ? 'Переможці' : 'Переможець'}: ${winners.map((w) => w.name).join(', ')}`}
+      </h1>
       <div className="muted">{props.game.quizTitle}</div>
       <div className="rank">
         {sorted.map((p, i) => (

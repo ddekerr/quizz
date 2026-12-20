@@ -91,6 +91,10 @@ export function playSound(kind: SoundKind): void {
     case 'resume':
       tone(520, 0, 0.1, 'triangle');
       break;
+    case 'buzz':
+      tone(740, 0, 0.08, 'square', 0.12);
+      tone(990, 0.07, 0.14, 'square', 0.12);
+      break;
     case 'pause':
       tone(330, 0, 0.12, 'triangle');
       break;

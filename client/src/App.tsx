@@ -3,6 +3,7 @@ import { getToken } from './api';
 import { Shell } from './components/Shell';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
+import { JoinPage } from './pages/JoinPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlayPage } from './pages/PlayPage';
@@ -23,6 +24,8 @@ export default function App() {
 
   // Проєктор лише показує гру, тому пароль не потрібен.
   if (path === '/projector') return <ProjectorPage />;
+  // Сторінка гравця з телефона: власні токени, пароль ведучого не потрібен.
+  if (path === '/join') return <JoinPage />;
 
   if (!authed) return <LoginPage onLogin={() => setAuthed(true)} />;
 

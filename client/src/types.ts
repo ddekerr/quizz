@@ -19,7 +19,8 @@ export type GameEventType =
   | 'wrong'
   | 'timeup'
   | 'close'
-  | 'finish';
+  | 'finish'
+  | 'buzz';
 
 export const QUESTIONS_PER_CATEGORY = 5;
 export const MAX_CATEGORIES_PER_STAGE = 6;
@@ -109,7 +110,12 @@ export interface ActiveView {
   endsAt: number | null;
   answeredIds: number[];
   selectedId: number | null;
+  /** Ім’я того, хто зараз відповідає. */
+  selectedName: string | null;
   resolved: boolean;
+  /** Натискання гравців у поточному раунді: перший — хто натиснув першим, решта з відставанням у мс. */
+  buzzes: { participantId: number; name: string; lagMs: number }[];
+  buzzOpen: boolean;
   answer: { text: string; imagePath: string | null } | null;
 }
 
@@ -128,10 +134,39 @@ export interface GameView {
     name: string;
     questions: { id: number; points: number; difficulty: Difficulty; used: boolean }[];
   }[];
-  participants: Participant[];
+  participants: ParticipantView[];
   active: ActiveView | null;
   allClosed: boolean;
+  /** Приєднання гравців за QR-кодом: open — QR показано, url — адреса сторінки приєднання. */
+  join: { open: boolean; url: string | null };
   lastEvent: { seq: number; type: GameEventType } | null;
+}
+
+export interface ParticipantView extends Participant {
+  /** До учасника прив’язано телефон. */
+  phone: boolean;
+}
+
+// ---------- Стан для телефона гравця ----------
+
+export interface PlayerQuestionView {
+  categoryName: string;
+  points: number;
+  status: QuestionStatus;
+  canBuzz: boolean;
+  answeringName: string | null;
+  firstName: string | null;
+  myBuzz: { first: boolean; lagMs: number } | null;
+  alreadyAnswered: boolean;
+  resolved: boolean;
+}
+
+export interface PlayerView {
+  gameTitle: string;
+  phase: GamePhase;
+  me: { id: number; name: string; score: number; rank: number };
+  question: PlayerQuestionView | null;
+  standings: { name: string; score: number }[];
 }
 
 const STAGE_MULTIPLIERS = [1, 2, 3, 5, 8, 12, 18, 27, 40, 60];
