@@ -7,6 +7,7 @@ import type {
   GameData,
   GameMode,
   Participant,
+  MediaKind,
   QuestionDto,
   SnapCategory,
 } from './types.js';
@@ -18,6 +19,9 @@ interface QuestionRow {
   category_id: number;
   text: string;
   image_path: string | null;
+  audio_path: string | null;
+  note: string;
+  media: MediaKind | null;
   answer_text: string;
   answer_image_path: string | null;
   difficulty: Difficulty;
@@ -30,6 +34,9 @@ function toQuestion(r: QuestionRow): QuestionDto {
     categoryId: r.category_id,
     text: r.text,
     imagePath: r.image_path,
+    audioPath: r.audio_path,
+    note: r.note,
+    media: r.media,
     answerText: r.answer_text,
     answerImagePath: r.answer_image_path,
     difficulty: r.difficulty,
@@ -40,6 +47,9 @@ function toQuestion(r: QuestionRow): QuestionDto {
 export interface QuestionInput {
   text: string;
   imagePath: string | null;
+  audioPath: string | null;
+  note: string;
+  media: MediaKind | null;
   answerText: string;
   answerImagePath: string | null;
   difficulty: Difficulty;
@@ -106,13 +116,16 @@ export function createQuestion(categoryId: number, input: QuestionInput): Questi
   }
   const info = db
     .prepare(
-      `INSERT INTO questions (category_id, text, image_path, answer_text, answer_image_path, difficulty, points)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO questions (category_id, text, image_path, audio_path, note, media, answer_text, answer_image_path, difficulty, points)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       categoryId,
       input.text,
       input.imagePath,
+      input.audioPath,
+      input.note,
+      input.media,
       input.answerText,
       input.answerImagePath,
       input.difficulty,
@@ -125,11 +138,15 @@ export function updateQuestion(id: number, input: QuestionInput): QuestionDto {
   getQuestion(id);
   db.prepare(
     `UPDATE questions
-     SET text = ?, image_path = ?, answer_text = ?, answer_image_path = ?, difficulty = ?, points = ?
+     SET text = ?, image_path = ?, audio_path = ?, note = ?, media = ?,
+         answer_text = ?, answer_image_path = ?, difficulty = ?, points = ?
      WHERE id = ?`,
   ).run(
     input.text,
     input.imagePath,
+    input.audioPath,
+    input.note,
+    input.media,
     input.answerText,
     input.answerImagePath,
     input.difficulty,
@@ -158,6 +175,20 @@ export interface QuizDto {
   timerSeconds: number;
   categoryIds: number[];
   createdAt: string;
+  /** Скільки питань квізу ще без обіцяної картинки чи аудіо. */
+  missingMedia: number;
+}
+
+function missingMediaOfQuiz(quizId: number): number {
+  const row = db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM questions q
+       JOIN quiz_categories qc ON qc.category_id = q.category_id
+       WHERE qc.quiz_id = ?
+         AND ((q.media = 'image' AND q.image_path IS NULL) OR (q.media = 'audio' AND q.audio_path IS NULL))`,
+    )
+    .get(quizId) as { n: number };
+  return row.n;
 }
 
 function categoryIdsOfQuiz(quizId: number): number[] {
@@ -177,6 +208,7 @@ export function listQuizzes(): QuizDto[] {
     timerSeconds: r.timer_seconds,
     categoryIds: categoryIdsOfQuiz(r.id),
     createdAt: r.created_at,
+    missingMedia: missingMediaOfQuiz(r.id),
   }));
 }
 
@@ -191,6 +223,7 @@ export function getQuiz(id: number): QuizDto {
     timerSeconds: row.timer_seconds,
     categoryIds: categoryIdsOfQuiz(row.id),
     createdAt: row.created_at,
+    missingMedia: missingMediaOfQuiz(row.id),
   };
 }
 
@@ -275,6 +308,7 @@ export function loadQuizForPlay(id: number): QuizForPlay {
         difficulty: r.difficulty,
         text: r.text,
         imagePath: r.image_path,
+        audioPath: r.audio_path,
         answerText: r.answer_text,
         answerImagePath: r.answer_image_path,
         used: false,

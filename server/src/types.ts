@@ -20,11 +20,20 @@ export type GameEventType =
 
 // ---------- Бібліотека ----------
 
+/** Який файл питання ще треба додати вручну (для імпортованих заготовок). */
+export type MediaKind = 'image' | 'audio';
+export const MEDIA_KINDS: MediaKind[] = ['image', 'audio'];
+
 export interface QuestionDto {
   id: number;
   categoryId: number;
   text: string;
   imagePath: string | null;
+  audioPath: string | null;
+  /** Нотатка для ведучого (на екрані гравців не показується). */
+  note: string;
+  /** Очікуваний тип медіа: якщо задано, а файлу немає, питання вважається незавершеним. */
+  media: MediaKind | null;
   answerText: string;
   answerImagePath: string | null;
   difficulty: Difficulty;
@@ -45,6 +54,8 @@ export interface SnapQuestion {
   difficulty: Difficulty;
   text: string;
   imagePath: string | null;
+  /** Відсутнє в знімках, створених до появи аудіо. */
+  audioPath?: string | null;
   answerText: string;
   answerImagePath: string | null;
   used: boolean;
@@ -120,6 +131,7 @@ export interface ActiveView {
   difficulty: Difficulty;
   text: string;
   imagePath: string | null;
+  audioPath: string | null;
   status: QuestionStatus;
   durationMs: number;
   remainingMs: number;

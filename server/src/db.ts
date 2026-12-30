@@ -70,3 +70,11 @@ CREATE TABLE IF NOT EXISTS game_participants (
 );
 CREATE INDEX IF NOT EXISTS idx_game_participants_game ON game_participants(game_id);
 `);
+
+// Міграція: нові колонки питань (аудіо, нотатка ведучого, очікуваний тип медіа).
+{
+  const columns = (db.prepare('PRAGMA table_info(questions)').all() as { name: string }[]).map((c) => c.name);
+  if (!columns.includes('audio_path')) db.exec('ALTER TABLE questions ADD COLUMN audio_path TEXT');
+  if (!columns.includes('note')) db.exec("ALTER TABLE questions ADD COLUMN note TEXT NOT NULL DEFAULT ''");
+  if (!columns.includes('media')) db.exec('ALTER TABLE questions ADD COLUMN media TEXT');
+}

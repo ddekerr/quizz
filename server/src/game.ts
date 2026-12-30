@@ -387,6 +387,7 @@ export class GameEngine {
           difficulty: q.difficulty,
           text: q.text,
           imagePath: q.imagePath,
+          audioPath: q.audioPath ?? null,
           status: a.status,
           durationMs: d.timerMs,
           remainingMs: a.remainingMs,

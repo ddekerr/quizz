@@ -13,10 +13,19 @@ import { HttpError } from './errors.js';
 import { createGameData, type GameEngine } from './game.js';
 import * as store from './store.js';
 import type { GameMode } from './types.js';
-import { IMAGE_MIME_TYPES, MAX_UPLOAD_BYTES, saveImage } from './uploads.js';
+import {
+  AUDIO_MIME_TYPES,
+  IMAGE_MIME_TYPES,
+  MAX_AUDIO_BYTES,
+  MAX_UPLOAD_BYTES,
+  saveAudio,
+  saveImage,
+} from './uploads.js';
+import { importQuiz } from './importer.js';
 import {
   asObject,
   optImagePath,
+  optMediaKind,
   optString,
   parseId,
   reqDifficulty,
@@ -33,13 +42,19 @@ function parseQuestionInput(o: Obj): store.QuestionInput {
   const imagePath = optImagePath(o, 'imagePath', 'Картинка питання');
   const answerText = optString(o, 'answerText', 'Відповідь', 1000);
   const answerImagePath = optImagePath(o, 'answerImagePath', 'Картинка відповіді');
-  if (!text && !imagePath) throw new HttpError(400, 'Додайте до питання текст або картинку');
+  const audioPath = optImagePath(o, 'audioPath', 'Аудіо питання');
+  if (!text && !imagePath && !audioPath) {
+    throw new HttpError(400, 'Додайте до питання текст, картинку або аудіо');
+  }
   if (!answerText && !answerImagePath) {
     throw new HttpError(400, 'Додайте до відповіді текст або картинку');
   }
   return {
     text,
     imagePath,
+    audioPath,
+    note: optString(o, 'note', 'Нотатка', 500),
+    media: optMediaKind(o, 'media'),
     answerText,
     answerImagePath,
     difficulty: reqDifficulty(o, 'difficulty'),
@@ -113,10 +128,23 @@ export function registerRoutes(app: FastifyInstance, engine: GameEngine): void {
     { parseAs: 'buffer', bodyLimit: MAX_UPLOAD_BYTES },
     (_req, body, done) => done(null, body),
   );
+  app.addContentTypeParser(
+    AUDIO_MIME_TYPES,
+    { parseAs: 'buffer', bodyLimit: MAX_AUDIO_BYTES },
+    (_req, body, done) => done(null, body),
+  );
 
   app.post('/api/upload', { bodyLimit: MAX_UPLOAD_BYTES }, async (req) => {
     return { path: await saveImage(req.body) };
   });
+
+  app.post('/api/upload-audio', { bodyLimit: MAX_AUDIO_BYTES }, async (req) => {
+    return { path: await saveAudio(req.body) };
+  });
+
+  // ---------- імпорт квізу з JSON ----------
+
+  app.post('/api/import', { bodyLimit: 2 * 1024 * 1024 }, async (req) => importQuiz(req.body));
 
   // ---------- бібліотека ----------
 

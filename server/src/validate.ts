@@ -1,5 +1,5 @@
 import { HttpError } from './errors.js';
-import { DIFFICULTIES, type Difficulty } from './types.js';
+import { DIFFICULTIES, MEDIA_KINDS, type Difficulty, type MediaKind } from './types.js';
 
 export type Obj = Record<string, unknown>;
 
@@ -31,13 +31,23 @@ export function optString(o: Obj, key: string, label: string, max: number): stri
 
 const UPLOAD_PATH = /^\/uploads\/[A-Za-z0-9._-]+$/;
 
+/** Шлях до завантаженого файлу (картинки чи аудіо) у папці uploads. */
 export function optImagePath(o: Obj, key: string, label: string): string | null {
   const value = o[key];
   if (value === undefined || value === null || value === '') return null;
   if (typeof value !== 'string' || !UPLOAD_PATH.test(value)) {
-    throw new HttpError(400, `Некоректний шлях до картинки («${label}»)`);
+    throw new HttpError(400, `Некоректний шлях до файлу («${label}»)`);
   }
   return value;
+}
+
+export function optMediaKind(o: Obj, key: string): MediaKind | null {
+  const value = o[key];
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string' || !MEDIA_KINDS.includes(value as MediaKind)) {
+    throw new HttpError(400, 'Некоректний тип медіа (image або audio)');
+  }
+  return value as MediaKind;
 }
 
 export function reqInt(o: Obj, key: string, label: string, min: number, max: number): number {
