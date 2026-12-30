@@ -1116,3 +1116,41 @@ button.score-item:disabled {
   font-weight: 600;
   text-align: center;
 }
+
+/* ---- аудіо питання та позначки «немає медіа» ---- */
+.audio-preview {
+  height: 36px;
+  max-width: 100%;
+}
+.pill.missing {
+  background: color-mix(in srgb, var(--bad) 18%, transparent);
+  color: var(--bad);
+  margin-left: 0.4em;
+}
+.qaudio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.qaudio.host {
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.qaudio-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.qaudio-icon {
+  font-size: clamp(3rem, 10vmin, 7rem);
+  opacity: 0.5;
+}
+.qaudio.playing .qaudio-icon {
+  opacity: 1;
+  animation: qaudio-pulse 1.2s ease-in-out infinite;
+}
+@keyframes qaudio-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}

@@ -6,6 +6,7 @@ import type {
   NewParticipant,
   QuestionDto,
   QuestionInput,
+  ImportResult,
   QuizDto,
   QuizInput,
   SavedParticipant,
@@ -135,18 +136,37 @@ export const api = {
   gameAction: (action: string, body: Record<string, unknown> = {}) =>
     request<{ game: GameView | null }>('POST', `/api/game/${action}`, body),
 
-  async upload(file: File): Promise<string> {
-    const headers: Record<string, string> = { 'Content-Type': file.type };
-    const token = getToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-    let res: Response;
-    try {
-      res = await fetch('/api/upload', { method: 'POST', headers, body: file });
-    } catch {
-      throw new ApiError('Немає зв’язку із сервером', 0);
-    }
-    const data = (await res.json().catch(() => null)) as { path?: string; error?: string } | null;
-    if (!res.ok || !data?.path) throw new ApiError(data?.error ?? `Помилка ${res.status}`, res.status);
-    return data.path;
-  },
+  importQuiz: (data: unknown) => request<ImportResult>('POST', '/api/import', data),
+
+  upload: (file: File): Promise<string> => uploadFile('/api/upload', file),
+  uploadAudio: (file: File): Promise<string> => uploadFile('/api/upload-audio', file),
 };
+
+const AUDIO_TYPES: Record<string, string> = {
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  mp4: 'audio/mp4',
+  aac: 'audio/aac',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  wav: 'audio/wav',
+  webm: 'audio/webm',
+  flac: 'audio/flac',
+};
+
+async function uploadFile(url: string, file: File): Promise<string> {
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const contentType = file.type || AUDIO_TYPES[extension] || '';
+  const headers: Record<string, string> = { 'Content-Type': contentType };
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(url, { method: 'POST', headers, body: file });
+  } catch {
+    throw new ApiError('Немає зв’язку із сервером', 0);
+  }
+  const data = (await res.json().catch(() => null)) as { path?: string; error?: string } | null;
+  if (!res.ok || !data?.path) throw new ApiError(data?.error ?? `Помилка ${res.status}`, res.status);
+  return data.path;
+}

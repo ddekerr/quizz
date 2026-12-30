@@ -110,6 +110,12 @@ function Setup() {
                 </option>
               ))}
             </select>
+            {(quizzes.find((q) => q.id === quizId)?.missingMedia ?? 0) > 0 && (
+              <p className="error small">
+                ⚠ У цьому квізі {quizzes.find((q) => q.id === quizId)?.missingMedia} питань ще без картинки чи аудіо. Додайте їх у{' '}
+                <Link to="/library">бібліотеці</Link>, інакше на екрані буде лише текст питання.
+              </p>
+            )}
           </section>
 
           <section className="panel">

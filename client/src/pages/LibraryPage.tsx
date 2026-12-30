@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
+import { AudioField } from '../components/AudioField';
 import { ImageField } from '../components/ImageField';
 import {
   DIFFICULTIES,
@@ -25,6 +26,8 @@ function QuestionEditor(props: {
   const q = props.question;
   const [text, setText] = useState(q?.text ?? '');
   const [imagePath, setImagePath] = useState<string | null>(q?.imagePath ?? null);
+  const [audioPath, setAudioPath] = useState<string | null>(q?.audioPath ?? null);
+  const [note, setNote] = useState(q?.note ?? '');
   const [answerText, setAnswerText] = useState(q?.answerText ?? '');
   const [answerImagePath, setAnswerImagePath] = useState<string | null>(q?.answerImagePath ?? null);
   const [difficulty, setDifficulty] = useState<Difficulty>(q?.difficulty ?? 'medium');
@@ -43,6 +46,9 @@ function QuestionEditor(props: {
     const input: QuestionInput = {
       text: text.trim(),
       imagePath,
+      audioPath,
+      note: note.trim(),
+      media: q?.media ?? null,
       answerText: answerText.trim(),
       answerImagePath,
       difficulty,
@@ -69,6 +75,11 @@ function QuestionEditor(props: {
           <textarea value={text} onChange={(e) => setText(e.target.value)} autoFocus />
         </label>
         <ImageField label="Картинка до питання (необов’язково)" value={imagePath} onChange={setImagePath} />
+        <AudioField label="Аудіо до питання (необов’язково, грає на проєкторі)" value={audioPath} onChange={setAudioPath} />
+        <label className="field">
+          <span>Нотатка для ведучого (гравці не бачать)</span>
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
+        </label>
 
         <label className="field">
           <span>Правильна відповідь (текст)</span>
@@ -258,7 +269,15 @@ export function LibraryPage() {
                       <div>
                         {q.text || <span className="muted">(лише картинка)</span>}
                         {q.imagePath && ' 🖼'}
+                        {q.audioPath && ' 🎵'}
+                        {q.media === 'image' && !q.imagePath && (
+                          <span className="pill missing"> ⚠ додайте картинку</span>
+                        )}
+                        {q.media === 'audio' && !q.audioPath && (
+                          <span className="pill missing"> ⚠ додайте аудіо</span>
+                        )}
                       </div>
+                      {q.note && <div className="muted small">📝 {q.note}</div>}
                       <div className="muted small">
                         Відповідь: {q.answerText || '(лише картинка)'}
                         {q.answerImagePath && ' 🖼'}

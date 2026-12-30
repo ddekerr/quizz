@@ -27,11 +27,16 @@ export const MAX_CATEGORIES_PER_STAGE = 6;
 
 // ---------- Бібліотека та квізи ----------
 
+export type MediaKind = 'image' | 'audio';
+
 export interface QuestionDto {
   id: number;
   categoryId: number;
   text: string;
   imagePath: string | null;
+  audioPath: string | null;
+  note: string;
+  media: MediaKind | null;
   answerText: string;
   answerImagePath: string | null;
   difficulty: Difficulty;
@@ -41,6 +46,9 @@ export interface QuestionDto {
 export interface QuestionInput {
   text: string;
   imagePath: string | null;
+  audioPath: string | null;
+  note: string;
+  media: MediaKind | null;
   answerText: string;
   answerImagePath: string | null;
   difficulty: Difficulty;
@@ -59,6 +67,17 @@ export interface QuizDto {
   timerSeconds: number;
   categoryIds: number[];
   createdAt: string;
+  missingMedia: number;
+}
+
+export interface ImportResult {
+  quizTitle: string;
+  categoriesTotal: number;
+  categoriesCreated: number;
+  categoriesSkipped: string[];
+  questionsCreated: number;
+  quiz: 'created' | 'exists' | 'none';
+  needMedia: number;
 }
 
 export interface QuizInput {
@@ -104,6 +123,7 @@ export interface ActiveView {
   difficulty: Difficulty;
   text: string;
   imagePath: string | null;
+  audioPath: string | null;
   status: QuestionStatus;
   durationMs: number;
   remainingMs: number;

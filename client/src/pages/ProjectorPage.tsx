@@ -36,7 +36,7 @@ export function ProjectorPage() {
             <Board game={game} />
           </>
         )}
-        {game && game.phase === 'question' && active && <QuestionPanel active={active} now={now} />}
+        {game && game.phase === 'question' && active && <QuestionPanel active={active} now={now} playAudio />}
         {game && game.phase === 'finished' && <FinalScreen game={game} />}
       </div>
 

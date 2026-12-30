@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { api } from '../api';
 import { Link } from '../router';
 import {
@@ -7,6 +7,7 @@ import {
   stageMultiplier,
   stageSizes,
   type CategoryDto,
+  type ImportResult,
   type QuizDto,
 } from '../types';
 
@@ -193,6 +194,31 @@ export function QuizzesPage() {
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState<ImportResult | null>(null);
+
+  async function onImportFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError('');
+    setImportResult(null);
+    setImporting(true);
+    try {
+      let data: unknown;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        throw new Error('Файл не є коректним JSON');
+      }
+      setImportResult(await api.importQuiz(data));
+      await reload();
+    } catch (err) {
+      setError(messageOf(err));
+    } finally {
+      setImporting(false);
+    }
+  }
 
   const reload = useCallback(async () => {
     try {
@@ -221,11 +247,40 @@ export function QuizzesPage() {
           <h1>Квізи</h1>
           <p className="muted">Квіз — це набір категорій із бібліотеки та час на одне питання.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setEditing('new')}>
-          + Новий квіз
-        </button>
+        <div className="row">
+          <label className="btn">
+            {importing ? 'Імпортую…' : '⬆ Імпорт квізу (JSON)'}
+            <input type="file" accept=".json,application/json" hidden disabled={importing} onChange={onImportFile} />
+          </label>
+          <button className="btn btn-primary" onClick={() => setEditing('new')}>
+            + Новий квіз
+          </button>
+        </div>
       </div>
       {error && <p className="error">{error}</p>}
+      {importResult && (
+        <section className="panel">
+          <h2>Імпорт завершено</h2>
+          <p>
+            {importResult.quiz === 'created' && <>Створено квіз «{importResult.quizTitle}». </>}
+            {importResult.quiz === 'exists' && <>Квіз «{importResult.quizTitle}» уже існує, його не змінено. </>}
+            {importResult.quiz === 'none' && <>Квіз не створено: немає повних категорій. </>}
+            Нових категорій: {importResult.categoriesCreated} з {importResult.categoriesTotal}, питань додано:{' '}
+            {importResult.questionsCreated}.
+          </p>
+          {importResult.categoriesSkipped.length > 0 && (
+            <p className="muted small">
+              Категорії, що вже були й не змінювались: {importResult.categoriesSkipped.join(', ')}.
+            </p>
+          )}
+          {importResult.needMedia > 0 && (
+            <p className="error small">
+              ⚠ {importResult.needMedia} питань чекають на картинку чи аудіо: додайте їх у{' '}
+              <Link to="/library">бібліотеці</Link> (біля таких питань стоїть позначка).
+            </p>
+          )}
+        </section>
+      )}
 
       <div className="two-col">
         <section className="panel">
@@ -240,6 +295,7 @@ export function QuizzesPage() {
                     {q.title}
                     <div className="small" style={{ opacity: 0.8 }}>
                       {q.categoryIds.length} категорій · {q.timerSeconds} с
+                      {q.missingMedia > 0 && <> · ⚠ без медіа: {q.missingMedia}</>}
                     </div>
                   </span>
                 </li>

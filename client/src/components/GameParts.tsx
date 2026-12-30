@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { DIFFICULTY_LABELS, type ActiveView, type GameView, type ParticipantView } from '../types';
 import { formatTime, remainingMs } from '../useGame';
+import { QuestionAudio } from './QuestionAudio';
 
 const ROWS = 5;
 
@@ -57,6 +58,8 @@ export function QuestionPanel(props: {
   now: number;
   /** true — екран ведучого: відповідь видно завжди, але з позначкою, що глядачам її ще не показано. */
   host?: boolean;
+  /** true — екран проєктора: музика питання вмикається сама. */
+  playAudio?: boolean;
   children?: ReactNode;
 }) {
   const { active, host } = props;
@@ -78,6 +81,9 @@ export function QuestionPanel(props: {
       <div className="qbody">
         {active.text && <div className="qtext">{active.text}</div>}
         {active.imagePath && <img className="qimage" src={active.imagePath} alt="" />}
+        {active.audioPath && (
+          <QuestionAudio key={active.questionId} src={active.audioPath} status={active.status} autoplay={Boolean(props.playAudio)} />
+        )}
       </div>
 
       {!revealed && (
