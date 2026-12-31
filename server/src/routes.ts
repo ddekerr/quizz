@@ -43,7 +43,8 @@ function parseQuestionInput(o: Obj): store.QuestionInput {
   const answerText = optString(o, 'answerText', 'Відповідь', 1000);
   const answerImagePath = optImagePath(o, 'answerImagePath', 'Картинка відповіді');
   const audioPath = optImagePath(o, 'audioPath', 'Аудіо питання');
-  if (!text && !imagePath && !audioPath) {
+  const media = optMediaKind(o, 'media');
+  if (!text && !imagePath && !audioPath && !media) {
     throw new HttpError(400, 'Додайте до питання текст, картинку або аудіо');
   }
   if (!answerText && !answerImagePath) {
@@ -54,7 +55,7 @@ function parseQuestionInput(o: Obj): store.QuestionInput {
     imagePath,
     audioPath,
     note: optString(o, 'note', 'Нотатка', 500),
-    media: optMediaKind(o, 'media'),
+    media,
     answerText,
     answerImagePath,
     difficulty: reqDifficulty(o, 'difficulty'),

@@ -66,7 +66,9 @@ export function parseImport(raw: unknown): ImportData {
       }
       const text = optString(q, 'text', `${where}: text`, 1000);
       const answer = optString(q, 'answer', `${where}: answer`, 1000);
-      if (!text) throw new HttpError(400, `${where}: порожній текст питання`);
+      const media = optMediaKind(q, 'media');
+      // Порожній текст дозволений лише для питання-заготовки, яке складається з картинки чи аудіо.
+      if (!text && !media) throw new HttpError(400, `${where}: порожній текст питання (або вкажіть media: image чи audio)`);
       if (!answer) throw new HttpError(400, `${where}: порожня відповідь`);
       return {
         points: reqInt(q, 'points', `${where}: points`, 1, 100000),
@@ -74,7 +76,7 @@ export function parseImport(raw: unknown): ImportData {
         text,
         answer,
         note: optString(q, 'note', `${where}: note`, 500),
-        media: optMediaKind(q, 'media'),
+        media,
       };
     });
     return { name, questions };
