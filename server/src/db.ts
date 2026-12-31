@@ -77,4 +77,12 @@ CREATE INDEX IF NOT EXISTS idx_game_participants_game ON game_participants(game_
   if (!columns.includes('audio_path')) db.exec('ALTER TABLE questions ADD COLUMN audio_path TEXT');
   if (!columns.includes('note')) db.exec("ALTER TABLE questions ADD COLUMN note TEXT NOT NULL DEFAULT ''");
   if (!columns.includes('media')) db.exec('ALTER TABLE questions ADD COLUMN media TEXT');
+  // Тип питання (text/image/audio) замінив складність і поле media. Старі колонки лишаються в таблиці, але не використовуються.
+  if (!columns.includes('type')) {
+    db.exec("ALTER TABLE questions ADD COLUMN type TEXT NOT NULL DEFAULT 'text'");
+    db.exec(`UPDATE questions SET type = CASE
+      WHEN audio_path IS NOT NULL OR media = 'audio' THEN 'audio'
+      WHEN image_path IS NOT NULL OR media = 'image' THEN 'image'
+      ELSE 'text' END`);
+  }
 }

@@ -3,11 +3,11 @@ import { api } from '../api';
 import { AudioField } from '../components/AudioField';
 import { ImageField } from '../components/ImageField';
 import {
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
+  QUESTION_TYPES,
+  QUESTION_TYPE_LABELS,
   QUESTIONS_PER_CATEGORY,
   type CategoryDto,
-  type Difficulty,
+  type QuestionType,
   type QuestionDto,
   type QuestionInput,
 } from '../types';
@@ -30,7 +30,7 @@ function QuestionEditor(props: {
   const [note, setNote] = useState(q?.note ?? '');
   const [answerText, setAnswerText] = useState(q?.answerText ?? '');
   const [answerImagePath, setAnswerImagePath] = useState<string | null>(q?.answerImagePath ?? null);
-  const [difficulty, setDifficulty] = useState<Difficulty>(q?.difficulty ?? 'medium');
+  const [type, setType] = useState<QuestionType>(q?.type ?? 'text');
   const [points, setPoints] = useState(String(q?.points ?? props.suggestedPoints));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,14 +44,13 @@ function QuestionEditor(props: {
       return;
     }
     const input: QuestionInput = {
+      type,
       text: text.trim(),
-      imagePath,
-      audioPath,
+      imagePath: type === 'image' ? imagePath : null,
+      audioPath: type === 'audio' ? audioPath : null,
       note: note.trim(),
-      media: q?.media ?? null,
       answerText: answerText.trim(),
       answerImagePath,
-      difficulty,
       points: pointsNumber,
     };
     setBusy(true);
@@ -71,11 +70,23 @@ function QuestionEditor(props: {
         <h2>{q ? 'Редагувати питання' : 'Нове питання'}</h2>
 
         <label className="field">
-          <span>Питання (текст)</span>
+          <span>Тип питання</span>
+          <select value={type} onChange={(e) => setType(e.target.value as QuestionType)}>
+            {QUESTION_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {QUESTION_TYPE_LABELS[t]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>{type === 'text' ? 'Питання (текст)' : 'Підпис до питання (необов’язково)'}</span>
           <textarea value={text} onChange={(e) => setText(e.target.value)} autoFocus />
         </label>
-        <ImageField label="Картинка до питання (необов’язково)" value={imagePath} onChange={setImagePath} />
-        <AudioField label="Аудіо до питання (необов’язково, грає на проєкторі)" value={audioPath} onChange={setAudioPath} />
+        {type === 'image' && <ImageField label="Картинка питання" value={imagePath} onChange={setImagePath} />}
+        {type === 'audio' && (
+          <AudioField label="Аудіо питання (грає на проєкторі)" value={audioPath} onChange={setAudioPath} />
+        )}
         <label className="field">
           <span>Нотатка для ведучого (гравці не бачать)</span>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
@@ -92,16 +103,6 @@ function QuestionEditor(props: {
         />
 
         <div className="row">
-          <label className="field grow">
-            <span>Складність</span>
-            <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
-              {DIFFICULTIES.map((d) => (
-                <option key={d} value={d}>
-                  {DIFFICULTY_LABELS[d]}
-                </option>
-              ))}
-            </select>
-          </label>
           <label className="field grow">
             <span>Бали</span>
             <input type="number" min={1} step={1} value={points} onChange={(e) => setPoints(e.target.value)} />
@@ -263,17 +264,17 @@ export function LibraryPage() {
                   <div className="q-slot" key={q.id}>
                     <div>
                       <div className="q-points">{q.points}</div>
-                      <span className={`pill ${q.difficulty}`}>{DIFFICULTY_LABELS[q.difficulty]}</span>
+                      <span className="pill">{QUESTION_TYPE_LABELS[q.type]}</span>
                     </div>
                     <div>
                       <div>
-                        {q.text || <span className="muted">(лише картинка)</span>}
+                        {q.text || <span className="muted">(без підпису)</span>}
                         {q.imagePath && ' 🖼'}
                         {q.audioPath && ' 🎵'}
-                        {q.media === 'image' && !q.imagePath && (
+                        {q.type === 'image' && !q.imagePath && (
                           <span className="pill missing"> ⚠ додайте картинку</span>
                         )}
-                        {q.media === 'audio' && !q.audioPath && (
+                        {q.type === 'audio' && !q.audioPath && (
                           <span className="pill missing"> ⚠ додайте аудіо</span>
                         )}
                       </div>

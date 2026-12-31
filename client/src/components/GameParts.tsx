@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { DIFFICULTY_LABELS, type ActiveView, type GameView, type ParticipantView } from '../types';
+import { type ActiveView, type GameView, type ParticipantView } from '../types';
 import { formatTime, remainingMs } from '../useGame';
 import { QuestionAudio } from './QuestionAudio';
 
@@ -32,11 +32,9 @@ export function Board(props: { game: GameView; onOpen?: (questionId: number) => 
               key={q.id}
               className={`qcard${q.used ? ' used' : ''}`}
               disabled={q.used || !props.onOpen}
-              title={DIFFICULTY_LABELS[q.difficulty]}
               onClick={() => props.onOpen?.(q.id)}
             >
               {q.used ? '' : q.points}
-              <span className={`dot ${q.difficulty}`} />
             </button>
           );
         }),
@@ -75,7 +73,6 @@ export function QuestionPanel(props: {
       <div className="qmeta">
         <span className="cat">{active.categoryName}</span>
         <span className="pts">{active.points}</span>
-        <span className={`pill ${active.difficulty}`}>{DIFFICULTY_LABELS[active.difficulty]}</span>
       </div>
 
       <div className="qbody">

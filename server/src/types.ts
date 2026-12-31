@@ -1,8 +1,9 @@
 // Спільні типи сервера: DTO для API, знімок гри та представлення для клієнтів.
 // Клієнтська копія публічних типів лежить у client/src/types.ts.
 
-export type Difficulty = 'easy' | 'medium' | 'hard';
-export const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
+/** Тип питання: що саме бачать і чують гравці. */
+export type QuestionType = 'text' | 'image' | 'audio';
+export const QUESTION_TYPES: QuestionType[] = ['text', 'image', 'audio'];
 
 export type GameMode = 'individual' | 'teams';
 export type GamePhase = 'board' | 'question' | 'finished';
@@ -20,10 +21,6 @@ export type GameEventType =
 
 // ---------- Бібліотека ----------
 
-/** Який файл питання ще треба додати вручну (для імпортованих заготовок). */
-export type MediaKind = 'image' | 'audio';
-export const MEDIA_KINDS: MediaKind[] = ['image', 'audio'];
-
 export interface QuestionDto {
   id: number;
   categoryId: number;
@@ -32,11 +29,10 @@ export interface QuestionDto {
   audioPath: string | null;
   /** Нотатка для ведучого (на екрані гравців не показується). */
   note: string;
-  /** Очікуваний тип медіа: якщо задано, а файлу немає, питання вважається незавершеним. */
-  media: MediaKind | null;
+  /** Тип питання. Для image і audio без файлу питання вважається незавершеним. */
+  type: QuestionType;
   answerText: string;
   answerImagePath: string | null;
-  difficulty: Difficulty;
   points: number;
 }
 
@@ -51,7 +47,6 @@ export interface CategoryDto {
 export interface SnapQuestion {
   id: number;
   points: number;
-  difficulty: Difficulty;
   text: string;
   imagePath: string | null;
   /** Відсутнє в знімках, створених до появи аудіо. */
@@ -128,7 +123,6 @@ export interface ActiveView {
   questionId: number;
   categoryName: string;
   points: number;
-  difficulty: Difficulty;
   text: string;
   imagePath: string | null;
   audioPath: string | null;
@@ -160,7 +154,7 @@ export interface GameView {
   categories: {
     id: number;
     name: string;
-    questions: { id: number; points: number; difficulty: Difficulty; used: boolean }[];
+    questions: { id: number; points: number; used: boolean }[];
   }[];
   participants: ParticipantView[];
   active: ActiveView | null;

@@ -384,7 +384,6 @@ export class GameEngine {
           questionId: q.id,
           categoryName: found.category.name,
           points: q.points,
-          difficulty: q.difficulty,
           text: q.text,
           imagePath: q.imagePath,
           audioPath: q.audioPath ?? null,
@@ -422,7 +421,6 @@ export class GameEngine {
         questions: c.questions.map((q) => ({
           id: q.id,
           points: q.points,
-          difficulty: q.difficulty,
           used: q.used,
         })),
       })),

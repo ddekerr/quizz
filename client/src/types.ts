@@ -1,11 +1,11 @@
 // Копія публічних типів сервера (server/src/types.ts). Змінюючи одне, оновлюйте й інше.
 
-export type Difficulty = 'easy' | 'medium' | 'hard';
-export const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  easy: 'Легке',
-  medium: 'Середнє',
-  hard: 'Складне',
+export type QuestionType = 'text' | 'image' | 'audio';
+export const QUESTION_TYPES: QuestionType[] = ['text', 'image', 'audio'];
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  text: 'Текст',
+  image: 'Картинка',
+  audio: 'Аудіо',
 };
 
 export type GameMode = 'individual' | 'teams';
@@ -27,8 +27,6 @@ export const MAX_CATEGORIES_PER_STAGE = 6;
 
 // ---------- Бібліотека та квізи ----------
 
-export type MediaKind = 'image' | 'audio';
-
 export interface QuestionDto {
   id: number;
   categoryId: number;
@@ -36,10 +34,9 @@ export interface QuestionDto {
   imagePath: string | null;
   audioPath: string | null;
   note: string;
-  media: MediaKind | null;
+  type: QuestionType;
   answerText: string;
   answerImagePath: string | null;
-  difficulty: Difficulty;
   points: number;
 }
 
@@ -48,10 +45,9 @@ export interface QuestionInput {
   imagePath: string | null;
   audioPath: string | null;
   note: string;
-  media: MediaKind | null;
+  type: QuestionType;
   answerText: string;
   answerImagePath: string | null;
-  difficulty: Difficulty;
   points: number;
 }
 
@@ -120,7 +116,6 @@ export interface ActiveView {
   questionId: number;
   categoryName: string;
   points: number;
-  difficulty: Difficulty;
   text: string;
   imagePath: string | null;
   audioPath: string | null;
@@ -152,7 +147,7 @@ export interface GameView {
   categories: {
     id: number;
     name: string;
-    questions: { id: number; points: number; difficulty: Difficulty; used: boolean }[];
+    questions: { id: number; points: number; used: boolean }[];
   }[];
   participants: ParticipantView[];
   active: ActiveView | null;

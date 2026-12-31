@@ -25,10 +25,9 @@ import { importQuiz } from './importer.js';
 import {
   asObject,
   optImagePath,
-  optMediaKind,
   optString,
   parseId,
-  reqDifficulty,
+  reqQuestionType,
   reqInt,
   reqIntArray,
   reqString,
@@ -38,27 +37,25 @@ import {
 const PUBLIC_API_PATHS = new Set(['/api/login', '/api/health', '/api/join']);
 
 function parseQuestionInput(o: Obj): store.QuestionInput {
+  const type = reqQuestionType(o, 'type', 'Тип питання');
   const text = optString(o, 'text', 'Питання', 1000);
-  const imagePath = optImagePath(o, 'imagePath', 'Картинка питання');
+  // Файл зберігається лише для відповідного типу: картинка для image, аудіо для audio.
+  const imagePath = type === 'image' ? optImagePath(o, 'imagePath', 'Картинка питання') : null;
+  const audioPath = type === 'audio' ? optImagePath(o, 'audioPath', 'Аудіо питання') : null;
   const answerText = optString(o, 'answerText', 'Відповідь', 1000);
   const answerImagePath = optImagePath(o, 'answerImagePath', 'Картинка відповіді');
-  const audioPath = optImagePath(o, 'audioPath', 'Аудіо питання');
-  const media = optMediaKind(o, 'media');
-  if (!text && !imagePath && !audioPath && !media) {
-    throw new HttpError(400, 'Додайте до питання текст, картинку або аудіо');
-  }
+  if (type === 'text' && !text) throw new HttpError(400, 'Для текстового питання напишіть його текст');
   if (!answerText && !answerImagePath) {
     throw new HttpError(400, 'Додайте до відповіді текст або картинку');
   }
   return {
+    type,
     text,
     imagePath,
     audioPath,
     note: optString(o, 'note', 'Нотатка', 500),
-    media,
     answerText,
     answerImagePath,
-    difficulty: reqDifficulty(o, 'difficulty'),
     points: reqInt(o, 'points', 'Бали', 1, 100000),
   };
 }

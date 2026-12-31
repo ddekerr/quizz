@@ -3,16 +3,15 @@ import { db } from './db.js';
 import { HttpError } from './errors.js';
 import * as store from './store.js';
 import { QUESTIONS_PER_CATEGORY } from './stages.js';
-import { DIFFICULTIES, type Difficulty, type MediaKind } from './types.js';
-import { asObject, optMediaKind, optString, reqInt, reqString, type Obj } from './validate.js';
+import type { QuestionType } from './types.js';
+import { asObject, optString, reqInt, reqQuestionType, reqString, type Obj } from './validate.js';
 
 export interface ImportQuestion {
   points: number;
-  difficulty: Difficulty;
+  type: QuestionType;
   text: string;
   answer: string;
   note: string;
-  media: MediaKind | null;
 }
 
 export interface ImportCategory {
@@ -60,23 +59,18 @@ export function parseImport(raw: unknown): ImportData {
     const questions = qs.map((qItem, qi): ImportQuestion => {
       const q: Obj = asObject(qItem);
       const where = `«${name}», питання ${qi + 1}`;
-      const difficulty = q.difficulty;
-      if (typeof difficulty !== 'string' || !DIFFICULTIES.includes(difficulty as Difficulty)) {
-        throw new HttpError(400, `${where}: складність має бути easy, medium або hard`);
-      }
+      const type = reqQuestionType(q, 'type', `${where}: type`);
       const text = optString(q, 'text', `${where}: text`, 1000);
       const answer = optString(q, 'answer', `${where}: answer`, 1000);
-      const media = optMediaKind(q, 'media');
-      // Порожній текст дозволений лише для питання-заготовки, яке складається з картинки чи аудіо.
-      if (!text && !media) throw new HttpError(400, `${where}: порожній текст питання (або вкажіть media: image чи audio)`);
+      // Для image і audio текст необов’язковий: питання може складатися лише з картинки чи музики.
+      if (type === 'text' && !text) throw new HttpError(400, `${where}: порожній текст текстового питання`);
       if (!answer) throw new HttpError(400, `${where}: порожня відповідь`);
       return {
         points: reqInt(q, 'points', `${where}: points`, 1, 100000),
-        difficulty: difficulty as Difficulty,
+        type,
         text,
         answer,
         note: optString(q, 'note', `${where}: note`, 500),
-        media,
       };
     });
     return { name, questions };
@@ -106,14 +100,13 @@ const importTx = db.transaction((data: ImportData): ImportResult => {
         imagePath: null,
         audioPath: null,
         note: q.note,
-        media: q.media,
+        type: q.type,
         answerText: q.answer,
         answerImagePath: null,
-        difficulty: q.difficulty,
         points: q.points,
       });
       questionsCreated += 1;
-      if (q.media) needMedia += 1;
+      if (q.type !== 'text') needMedia += 1;
     }
     categoryIds.push(createdCategory.id);
     created += 1;

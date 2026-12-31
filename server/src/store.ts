@@ -3,12 +3,11 @@ import { HttpError } from './errors.js';
 import { QUESTIONS_PER_CATEGORY } from './stages.js';
 import type {
   CategoryDto,
-  Difficulty,
   GameData,
   GameMode,
   Participant,
-  MediaKind,
   QuestionDto,
+  QuestionType,
   SnapCategory,
 } from './types.js';
 
@@ -21,10 +20,9 @@ interface QuestionRow {
   image_path: string | null;
   audio_path: string | null;
   note: string;
-  media: MediaKind | null;
+  type: QuestionType;
   answer_text: string;
   answer_image_path: string | null;
-  difficulty: Difficulty;
   points: number;
 }
 
@@ -36,10 +34,9 @@ function toQuestion(r: QuestionRow): QuestionDto {
     imagePath: r.image_path,
     audioPath: r.audio_path,
     note: r.note,
-    media: r.media,
+    type: r.type,
     answerText: r.answer_text,
     answerImagePath: r.answer_image_path,
-    difficulty: r.difficulty,
     points: r.points,
   };
 }
@@ -49,10 +46,9 @@ export interface QuestionInput {
   imagePath: string | null;
   audioPath: string | null;
   note: string;
-  media: MediaKind | null;
+  type: QuestionType;
   answerText: string;
   answerImagePath: string | null;
-  difficulty: Difficulty;
   points: number;
 }
 
@@ -116,8 +112,8 @@ export function createQuestion(categoryId: number, input: QuestionInput): Questi
   }
   const info = db
     .prepare(
-      `INSERT INTO questions (category_id, text, image_path, audio_path, note, media, answer_text, answer_image_path, difficulty, points)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO questions (category_id, text, image_path, audio_path, note, type, answer_text, answer_image_path, points)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       categoryId,
@@ -125,10 +121,9 @@ export function createQuestion(categoryId: number, input: QuestionInput): Questi
       input.imagePath,
       input.audioPath,
       input.note,
-      input.media,
+      input.type,
       input.answerText,
       input.answerImagePath,
-      input.difficulty,
       input.points,
     );
   return getQuestion(Number(info.lastInsertRowid));
@@ -138,18 +133,17 @@ export function updateQuestion(id: number, input: QuestionInput): QuestionDto {
   getQuestion(id);
   db.prepare(
     `UPDATE questions
-     SET text = ?, image_path = ?, audio_path = ?, note = ?, media = ?,
-         answer_text = ?, answer_image_path = ?, difficulty = ?, points = ?
+     SET text = ?, image_path = ?, audio_path = ?, note = ?, type = ?,
+         answer_text = ?, answer_image_path = ?, points = ?
      WHERE id = ?`,
   ).run(
     input.text,
     input.imagePath,
     input.audioPath,
     input.note,
-    input.media,
+    input.type,
     input.answerText,
     input.answerImagePath,
-    input.difficulty,
     input.points,
     id,
   );
@@ -185,7 +179,7 @@ function missingMediaOfQuiz(quizId: number): number {
       `SELECT COUNT(*) AS n FROM questions q
        JOIN quiz_categories qc ON qc.category_id = q.category_id
        WHERE qc.quiz_id = ?
-         AND ((q.media = 'image' AND q.image_path IS NULL) OR (q.media = 'audio' AND q.audio_path IS NULL))`,
+         AND ((q.type = 'image' AND q.image_path IS NULL) OR (q.type = 'audio' AND q.audio_path IS NULL))`,
     )
     .get(quizId) as { n: number };
   return row.n;
@@ -305,7 +299,6 @@ export function loadQuizForPlay(id: number): QuizForPlay {
       questions: rows.map((r) => ({
         id: r.id,
         points: r.points,
-        difficulty: r.difficulty,
         text: r.text,
         imagePath: r.image_path,
         audioPath: r.audio_path,

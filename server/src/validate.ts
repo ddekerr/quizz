@@ -1,5 +1,5 @@
 import { HttpError } from './errors.js';
-import { DIFFICULTIES, MEDIA_KINDS, type Difficulty, type MediaKind } from './types.js';
+import { QUESTION_TYPES, type QuestionType } from './types.js';
 
 export type Obj = Record<string, unknown>;
 
@@ -41,13 +41,12 @@ export function optImagePath(o: Obj, key: string, label: string): string | null 
   return value;
 }
 
-export function optMediaKind(o: Obj, key: string): MediaKind | null {
+export function reqQuestionType(o: Obj, key: string, label = 'type'): QuestionType {
   const value = o[key];
-  if (value === undefined || value === null || value === '') return null;
-  if (typeof value !== 'string' || !MEDIA_KINDS.includes(value as MediaKind)) {
-    throw new HttpError(400, 'Некоректний тип медіа (image або audio)');
+  if (typeof value !== 'string' || !QUESTION_TYPES.includes(value as QuestionType)) {
+    throw new HttpError(400, `Поле «${label}» обов’язкове: text, image або audio`);
   }
-  return value as MediaKind;
+  return value as QuestionType;
 }
 
 export function reqInt(o: Obj, key: string, label: string, min: number, max: number): number {
@@ -56,14 +55,6 @@ export function reqInt(o: Obj, key: string, label: string, min: number, max: num
     throw new HttpError(400, `Поле «${label}» має бути цілим числом від ${min} до ${max}`);
   }
   return value;
-}
-
-export function reqDifficulty(o: Obj, key: string): Difficulty {
-  const value = o[key];
-  if (typeof value !== 'string' || !DIFFICULTIES.includes(value as Difficulty)) {
-    throw new HttpError(400, 'Некоректна складність');
-  }
-  return value as Difficulty;
 }
 
 export function reqIntArray(o: Obj, key: string, label: string, maxLength: number): number[] {
