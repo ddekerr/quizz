@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
+import { cloudEnabled, cloudPut } from './cloud.js';
 import { join } from 'node:path';
 import { config } from './config.js';
 import { HttpError } from './errors.js';
@@ -38,6 +39,35 @@ function sniffExtension(buf: Buffer): string | null {
   return null;
 }
 
+const CONTENT_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  ogg: 'audio/ogg',
+  wav: 'audio/wav',
+  webm: 'audio/webm',
+  flac: 'audio/flac',
+};
+
+export function contentTypeOf(fileName: string): string {
+  return CONTENT_TYPES[fileName.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
+}
+
+/** Дзеркалить файл у хмару, якщо вона налаштована. Помилка не скасовує локальне збереження:
+ *  публікація квізу дозавантажить усе, чого бракує. */
+async function mirrorToCloud(name: string, body: Buffer): Promise<void> {
+  if (!cloudEnabled()) return;
+  try {
+    await cloudPut(`media/${name}`, body, contentTypeOf(name));
+  } catch (err) {
+    console.warn(`Не вдалося відправити «${name}» у хмару: ${err instanceof Error ? err.message : err}`);
+  }
+}
+
 /** Визначає аудіоформат за вмістом: MP3, M4A/MP4, OGG, WAV, WebM, FLAC. */
 function sniffAudioExtension(buf: Buffer): string | null {
   if (buf.length < 12) return null;
@@ -64,6 +94,7 @@ export async function saveAudio(body: unknown): Promise<string> {
   }
   const name = `${randomUUID()}.${extension}`;
   await writeFile(join(config.uploadsDir, name), body);
+  await mirrorToCloud(name, body);
   return `/uploads/${name}`;
 }
 
@@ -79,5 +110,6 @@ export async function saveImage(body: unknown): Promise<string> {
   }
   const name = `${randomUUID()}.${extension}`;
   await writeFile(join(config.uploadsDir, name), body);
+  await mirrorToCloud(name, body);
   return `/uploads/${name}`;
 }

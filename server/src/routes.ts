@@ -22,6 +22,7 @@ import {
   saveImage,
 } from './uploads.js';
 import { importQuiz } from './importer.js';
+import { listCloudQuizzes, publishQuiz, pullQuiz } from './cloudsync.js';
 import {
   asObject,
   optImagePath,
@@ -143,6 +144,15 @@ export function registerRoutes(app: FastifyInstance, engine: GameEngine): void {
   // ---------- імпорт квізу з JSON ----------
 
   app.post('/api/import', { bodyLimit: 2 * 1024 * 1024 }, async (req) => importQuiz(req.body));
+
+  // ---------- хмарне сховище (Cloudflare R2) ----------
+
+  app.get('/api/cloud', async () => listCloudQuizzes());
+  app.post('/api/cloud/publish', async (req) => {
+    const o = asObject(req.body);
+    return publishQuiz(reqInt(o, 'quizId', 'quizId', 1, 1_000_000_000));
+  });
+  app.post('/api/cloud/pull', async (req) => pullQuiz(req.body));
 
   // ---------- бібліотека ----------
 

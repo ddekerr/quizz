@@ -76,6 +76,23 @@ export interface ImportResult {
   needMedia: number;
 }
 
+export interface CloudQuiz {
+  key: string;
+  title: string;
+  size: number;
+}
+
+export interface CloudState {
+  enabled: boolean;
+  quizzes: CloudQuiz[];
+}
+
+export interface PublishResult {
+  key: string;
+  files: number;
+  uploaded: number;
+}
+
 export interface QuizInput {
   title: string;
   timerSeconds: number;

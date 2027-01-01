@@ -7,6 +7,8 @@ import {
   stageMultiplier,
   stageSizes,
   type CategoryDto,
+  type CloudQuiz,
+  type CloudState,
   type ImportResult,
   type QuizDto,
 } from '../types';
@@ -195,6 +197,48 @@ export function QuizzesPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [importing, setImporting] = useState(false);
+  const [cloud, setCloud] = useState<CloudState | null>(null);
+  const [cloudBusy, setCloudBusy] = useState('');
+  const [cloudMessage, setCloudMessage] = useState('');
+
+  const loadCloud = useCallback(async () => {
+    try {
+      setCloud(await api.cloud());
+    } catch (err) {
+      setCloud({ enabled: true, quizzes: [] });
+      setCloudMessage(messageOf(err));
+    }
+  }, []);
+
+  async function publish(quiz: QuizDto) {
+    setCloudBusy(`publish-${quiz.id}`);
+    setCloudMessage('');
+    try {
+      const r = await api.cloudPublish(quiz.id);
+      setCloudMessage(`«${quiz.title}» збережено в хмарі. Файлів: ${r.files}, нових відправлено: ${r.uploaded}.`);
+      await loadCloud();
+    } catch (err) {
+      setCloudMessage(messageOf(err));
+    } finally {
+      setCloudBusy('');
+    }
+  }
+
+  async function pull(item: CloudQuiz) {
+    setCloudBusy(`pull-${item.key}`);
+    setCloudMessage('');
+    setImportResult(null);
+    try {
+      const r = await api.cloudPull(item.key);
+      setImportResult(r);
+      setCloudMessage(`З хмари завантажено файлів: ${r.downloaded}.`);
+      await reload();
+    } catch (err) {
+      setCloudMessage(messageOf(err));
+    } finally {
+      setCloudBusy('');
+    }
+  }
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
 
   async function onImportFile(e: ChangeEvent<HTMLInputElement>) {
@@ -234,7 +278,8 @@ export function QuizzesPage() {
 
   useEffect(() => {
     void reload();
-  }, [reload]);
+    void loadCloud();
+  }, [reload, loadCloud]);
 
   if (loading) return <p className="muted">Завантаження…</p>;
 
@@ -298,11 +343,25 @@ export function QuizzesPage() {
                       {q.missingMedia > 0 && <> · ⚠ без медіа: {q.missingMedia}</>}
                     </div>
                   </span>
+                  {cloud?.enabled && (
+                    <button
+                      className="btn btn-sm"
+                      disabled={cloudBusy !== ''}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void publish(q);
+                      }}
+                    >
+                      {cloudBusy === `publish-${q.id}` ? 'Відправляю…' : '☁ У хмару'}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
           )}
         </section>
+
+        <CloudPanel state={cloud} busy={cloudBusy} message={cloudMessage} onPull={(item) => void pull(item)} />
 
         {editing === null ? (
           <section className="panel">
@@ -326,5 +385,48 @@ export function QuizzesPage() {
         )}
       </div>
     </div>
+  );
+}
+
+function CloudPanel(props: {
+  state: CloudState | null;
+  busy: string;
+  message: string;
+  onPull: (item: CloudQuiz) => void;
+}) {
+  const { state } = props;
+  if (!state) return null;
+  return (
+    <section className="panel">
+      <h2>☁ Хмара (Cloudflare R2)</h2>
+      {!state.enabled ? (
+        <p className="muted small">
+          Не налаштовано. Щоб зберігати квізи, картинки й музику в хмарі та переносити їх між комп’ютерами, заповніть змінні
+          R2_* у файлі .env (див. README, розділ «Хмарне сховище») і перезапустіть сервер.
+        </p>
+      ) : (
+        <>
+          <p className="muted small">
+            Кнопка «☁ У хмару» біля квізу зберігає його питання та всі файли. Тут з’являються квізи, збережені в хмарі, їх
+            можна завантажити на цей комп’ютер.
+          </p>
+          {state.quizzes.length === 0 ? (
+            <p className="muted">У хмарі ще немає квізів.</p>
+          ) : (
+            <ul className="list">
+              {state.quizzes.map((item) => (
+                <li key={item.key}>
+                  <span>{item.title}</span>
+                  <button className="btn btn-sm" disabled={props.busy !== ''} onClick={() => props.onPull(item)}>
+                    {props.busy === `pull-${item.key}` ? 'Завантажую…' : '⬇ Завантажити'}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      {props.message && <p className="small">{props.message}</p>}
+    </section>
   );
 }

@@ -1,4 +1,7 @@
 // Імпорт квізу з JSON: категорії з питаннями та сам квіз. Спільний код для кнопки «Імпорт» і команди npm run seed.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { config } from './config.js';
 import { db } from './db.js';
 import { HttpError } from './errors.js';
 import * as store from './store.js';
@@ -12,6 +15,10 @@ export interface ImportQuestion {
   text: string;
   answer: string;
   note: string;
+  /** Імена файлів у папці uploads (без «/uploads/»). */
+  image: string | null;
+  audio: string | null;
+  answerImage: string | null;
 }
 
 export interface ImportCategory {
@@ -37,8 +44,43 @@ export interface ImportResult {
   needMedia: number;
 }
 
+const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+
+/** Ім’я файлу з JSON: безпечне ім’я без шляхів, файл уже лежить у папці uploads. */
+function optFile(q: Obj, key: string, where: string): string | null {
+  const value = q[key];
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string' || !FILE_NAME.test(value) || value.includes('..')) {
+    throw new HttpError(400, `${where}: некоректне ім’я файлу у полі «${key}»`);
+  }
+  if (!existsSync(join(config.uploadsDir, value))) {
+    throw new HttpError(400, `${where}: файл «${value}» не знайдено в папці завантажень`);
+  }
+  return value;
+}
+
+function optName(q: Obj, key: string, where: string): string | null {
+  const value = q[key];
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string' || !FILE_NAME.test(value) || value.includes('..')) {
+    throw new HttpError(400, `${where}: некоректне ім’я файлу у полі «${key}»`);
+  }
+  return value;
+}
+
+/** Імена файлів, які згадує квіз (для завантаження з хмари чи публікації). */
+export function filesOf(data: ImportData): string[] {
+  const names = new Set<string>();
+  for (const c of data.categories) {
+    for (const q of c.questions) {
+      for (const f of [q.image, q.audio, q.answerImage]) if (f) names.add(f);
+    }
+  }
+  return [...names];
+}
+
 /** Перевіряє структуру файлу й повертає нормалізовані дані (кидає HttpError 400 з поясненням). */
-export function parseImport(raw: unknown): ImportData {
+export function parseImport(raw: unknown, checkFiles = true): ImportData {
   const o = asObject(raw);
   const quizTitle = reqString(o, 'quizTitle', 'quizTitle', 120);
   const timerSeconds = reqInt(o, 'timerSeconds', 'timerSeconds', 5, 600);
@@ -62,15 +104,23 @@ export function parseImport(raw: unknown): ImportData {
       const type = reqQuestionType(q, 'type', `${where}: type`);
       const text = optString(q, 'text', `${where}: text`, 1000);
       const answer = optString(q, 'answer', `${where}: answer`, 1000);
+      const image = checkFiles ? optFile(q, 'image', where) : optName(q, 'image', where);
+      const audio = checkFiles ? optFile(q, 'audio', where) : optName(q, 'audio', where);
+      const answerImage = checkFiles ? optFile(q, 'answerImage', where) : optName(q, 'answerImage', where);
+      if (image && type !== 'image') throw new HttpError(400, `${where}: поле «image» лише для type = image`);
+      if (audio && type !== 'audio') throw new HttpError(400, `${where}: поле «audio» лише для type = audio`);
       // Для image і audio текст необов’язковий: питання може складатися лише з картинки чи музики.
       if (type === 'text' && !text) throw new HttpError(400, `${where}: порожній текст текстового питання`);
-      if (!answer) throw new HttpError(400, `${where}: порожня відповідь`);
+      if (!answer && !answerImage) throw new HttpError(400, `${where}: порожня відповідь`);
       return {
         points: reqInt(q, 'points', `${where}: points`, 1, 100000),
         type,
         text,
         answer,
         note: optString(q, 'note', `${where}: note`, 500),
+        image,
+        audio,
+        answerImage,
       };
     });
     return { name, questions };
@@ -97,16 +147,16 @@ const importTx = db.transaction((data: ImportData): ImportResult => {
     for (const q of category.questions) {
       store.createQuestion(createdCategory.id, {
         text: q.text,
-        imagePath: null,
-        audioPath: null,
+        imagePath: q.image ? `/uploads/${q.image}` : null,
+        audioPath: q.audio ? `/uploads/${q.audio}` : null,
         note: q.note,
         type: q.type,
         answerText: q.answer,
-        answerImagePath: null,
+        answerImagePath: q.answerImage ? `/uploads/${q.answerImage}` : null,
         points: q.points,
       });
       questionsCreated += 1;
-      if (q.type !== 'text') needMedia += 1;
+      if ((q.type === 'image' && !q.image) || (q.type === 'audio' && !q.audio)) needMedia += 1;
     }
     categoryIds.push(createdCategory.id);
     created += 1;
@@ -130,6 +180,10 @@ const importTx = db.transaction((data: ImportData): ImportResult => {
     needMedia,
   };
 });
+
+export function importParsed(data: ImportData): ImportResult {
+  return importTx(data);
+}
 
 export function importQuiz(raw: unknown): ImportResult {
   return importTx(parseImport(raw));

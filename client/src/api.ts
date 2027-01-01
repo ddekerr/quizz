@@ -6,7 +6,9 @@ import type {
   NewParticipant,
   QuestionDto,
   QuestionInput,
+  CloudState,
   ImportResult,
+  PublishResult,
   QuizDto,
   QuizInput,
   SavedParticipant,
@@ -136,6 +138,9 @@ export const api = {
   gameAction: (action: string, body: Record<string, unknown> = {}) =>
     request<{ game: GameView | null }>('POST', `/api/game/${action}`, body),
 
+  cloud: () => request<CloudState>('GET', '/api/cloud'),
+  cloudPublish: (quizId: number) => request<PublishResult>('POST', '/api/cloud/publish', { quizId }),
+  cloudPull: (key: string) => request<ImportResult & { downloaded: number }>('POST', '/api/cloud/pull', { key }),
   importQuiz: (data: unknown) => request<ImportResult>('POST', '/api/import', data),
 
   upload: (file: File): Promise<string> => uploadFile('/api/upload', file),
