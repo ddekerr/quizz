@@ -631,42 +631,42 @@
       ]
     },
     {
-      "name": "Хіти 2000-х",
+      "name": "Мемні пісні",
       "questions": [
         {
           "points": 100,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "I Gotta Feeling — The Black Eyed Peas.",
-          "note": "Приспів «I Gotta Feeling» (The Black Eyed Peas) (15–20 с)."
+          "answer": "Never Gonna Give You Up — Rick Astley.",
+          "note": "Приспів «Never Gonna Give You Up» (Rick Astley) (15–20 с)."
         },
         {
           "points": 200,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Umbrella — Rihanna.",
-          "note": "Приспів «Umbrella» (Rihanna) (15–20 с)."
+          "answer": "Gangnam Style — PSY.",
+          "note": "Приспів «Gangnam Style» (PSY) (15–20 с)."
         },
         {
           "points": 300,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "In the End — Linkin Park.",
-          "note": "Початок «In the End» (Linkin Park): фортепіанний вступ (15–20 с)."
+          "answer": "Dragostea Din Tei (Numa Numa) — O-Zone.",
+          "note": "Приспів «Dragostea Din Tei» / «Numa Numa» (O-Zone) (15–20 с)."
         },
         {
           "points": 400,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Hey Ya! — OutKast.",
-          "note": "Приспів «Hey Ya!» (OutKast) (15–20 с)."
+          "answer": "Axel F — Crazy Frog.",
+          "note": "Початок «Axel F» (Crazy Frog): мелодія з рингтонів (15–20 с)."
         },
         {
           "points": 500,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Crazy — Gnarls Barkley.",
-          "note": "Початок «Crazy» (Gnarls Barkley) (15–20 с)."
+          "answer": "Sandstorm — Darude.",
+          "note": "Початок «Sandstorm» (Darude): швидкий синтезатор (15–20 с)."
         }
       ]
     }
