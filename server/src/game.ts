@@ -229,9 +229,16 @@ export class GameEngine {
       this.emit('correct');
       return;
     }
-    if (a.status === 'paused' && a.answeredIds.length >= d.participants.length) {
+    // Неправильна відповідь: якщо ще є гравці, які не пробували, і лишився час,
+    // відлік продовжується автоматично, а ті, хто вже відповідав, більше не можуть натискати.
+    if (a.answeredIds.length >= d.participants.length || a.remainingMs <= 0) {
       this.reveal(a);
+      this.emit('wrong');
+      return;
     }
+    a.status = 'running';
+    a.endsAt = Date.now() + a.remainingMs;
+    this.armTimer(a.remainingMs);
     this.emit('wrong');
   }
 
