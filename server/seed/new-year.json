@@ -631,42 +631,42 @@
       ]
     },
     {
-      "name": "Хіти останніх років",
+      "name": "Хіти 90-х",
       "questions": [
         {
           "points": 100,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Shape of You — Ed Sheeran.",
-          "note": "Приспів «Shape of You» (Ed Sheeran) (15–20 с)."
+          "answer": "Wannabe — Spice Girls.",
+          "note": "Приспів «Wannabe» (Spice Girls) (15–20 с)."
         },
         {
           "points": 200,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Blinding Lights — The Weeknd.",
-          "note": "Початок «Blinding Lights» (The Weeknd): синтезаторний вступ (15–20 с)."
+          "answer": "I Want It That Way — Backstreet Boys.",
+          "note": "Приспів «I Want It That Way» (Backstreet Boys) (15–20 с)."
         },
         {
           "points": 300,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Flowers — Miley Cyrus.",
-          "note": "Приспів «Flowers» (Miley Cyrus) (15–20 с)."
+          "answer": "Barbie Girl — Aqua.",
+          "note": "Початок «Barbie Girl» (Aqua) (15–20 с)."
         },
         {
           "points": 400,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "As It Was — Harry Styles.",
-          "note": "Початок «As It Was» (Harry Styles) (15–20 с)."
+          "answer": "Blue (Da Ba Dee) — Eiffel 65.",
+          "note": "Початок «Blue (Da Ba Dee)» (Eiffel 65) (15–20 с)."
         },
         {
           "points": 500,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "bad guy — Billie Eilish.",
-          "note": "Початок «bad guy» (Billie Eilish): бас і шепіт (15–20 с)."
+          "answer": "What Is Love — Haddaway.",
+          "note": "Приспів «What Is Love» (Haddaway) (15–20 с)."
         }
       ]
     }
