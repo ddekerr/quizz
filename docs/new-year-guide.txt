@@ -219,14 +219,14 @@
    500: Приспів «We Don’t Talk About Bruno» (Енканто) (15–20 с).
         Відповідь: We Don’t Talk About Bruno (Енканто).
 
-18. Мемні пісні
-   100: Приспів «Never Gonna Give You Up» (Rick Astley) (15–20 с).
-        Відповідь: Never Gonna Give You Up — Rick Astley.
-   200: Приспів «Gangnam Style» (PSY) (15–20 с).
-        Відповідь: Gangnam Style — PSY.
-   300: Приспів «Dragostea Din Tei» / «Numa Numa» (O-Zone) (15–20 с).
-        Відповідь: Dragostea Din Tei (Numa Numa) — O-Zone.
-   400: Початок «Axel F» (Crazy Frog): мелодія з рингтонів (15–20 с).
-        Відповідь: Axel F — Crazy Frog.
-   500: Початок «Sandstorm» (Darude): швидкий синтезатор (15–20 с).
-        Відповідь: Sandstorm — Darude.
+18. Українські хіти зараз
+   100: Приспів «Червоний мак» (Kolibri & Zlata Ko) (15–20 с).
+        Відповідь: Червоний мак — Kolibri & Zlata Ko.
+   200: Приспів «Не складається» (Макс Барських) (15–20 с).
+        Відповідь: Не складається — Макс Барських.
+   300: Приспів «А може ти мене полюбиш» (DNK) (15–20 с).
+        Відповідь: А може ти мене полюбиш — DNK.
+   400: Приспів «Енкарапіста» (Drevo) (15–20 с).
+        Відповідь: Енкарапіста — Drevo.
+   500: Приспів «Шо ти, шо ти» (Mila Pazik) (15–20 с).
+        Відповідь: Шо ти, шо ти — Mila Pazik.

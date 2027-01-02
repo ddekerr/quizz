@@ -631,42 +631,42 @@
       ]
     },
     {
-      "name": "Мемні пісні",
+      "name": "Українські хіти зараз",
       "questions": [
         {
           "points": 100,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Never Gonna Give You Up — Rick Astley.",
-          "note": "Приспів «Never Gonna Give You Up» (Rick Astley) (15–20 с)."
+          "answer": "Червоний мак — Kolibri & Zlata Ko.",
+          "note": "Приспів «Червоний мак» (Kolibri & Zlata Ko) (15–20 с)."
         },
         {
           "points": 200,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Gangnam Style — PSY.",
-          "note": "Приспів «Gangnam Style» (PSY) (15–20 с)."
+          "answer": "Не складається — Макс Барських.",
+          "note": "Приспів «Не складається» (Макс Барських) (15–20 с)."
         },
         {
           "points": 300,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Dragostea Din Tei (Numa Numa) — O-Zone.",
-          "note": "Приспів «Dragostea Din Tei» / «Numa Numa» (O-Zone) (15–20 с)."
+          "answer": "А може ти мене полюбиш — DNK.",
+          "note": "Приспів «А може ти мене полюбиш» (DNK) (15–20 с)."
         },
         {
           "points": 400,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Axel F — Crazy Frog.",
-          "note": "Початок «Axel F» (Crazy Frog): мелодія з рингтонів (15–20 с)."
+          "answer": "Енкарапіста — Drevo.",
+          "note": "Приспів «Енкарапіста» (Drevo) (15–20 с)."
         },
         {
           "points": 500,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Sandstorm — Darude.",
-          "note": "Початок «Sandstorm» (Darude): швидкий синтезатор (15–20 с)."
+          "answer": "Шо ти, шо ти — Mila Pazik.",
+          "note": "Приспів «Шо ти, шо ти» (Mila Pazik) (15–20 с)."
         }
       ]
     }
