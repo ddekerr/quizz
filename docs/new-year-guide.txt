@@ -162,10 +162,10 @@
 13. Різдвяний плейлист світу
    100: Фрагмент приспіву «Jingle Bells» (будь-яка версія, 15–20 с).
         Відповідь: Jingle Bells.
-   200: Початок «Last Christmas» (Wham!) із характерним синтезатором (15–20 с).
-        Відповідь: Last Christmas — Wham!
-   300: Початок «Carol of the Bells» (будь-яка версія, 15–20 с).
+   200: Початок «Carol of the Bells» (будь-яка версія, 15–20 с).
         Відповідь: Carol of the Bells (англомовна версія «Щедрика» Миколи Леонтовича).
+   300: Початок «Last Christmas» (Wham!) із характерним синтезатором (15–20 с).
+        Відповідь: Last Christmas — Wham!
    400: Приспів «Feliz Navidad» (José Feliciano) (15–20 с).
         Відповідь: Feliz Navidad — José Feliciano.
    500: Приспів «Jingle Bell Rock» (Bobby Helms) (15–20 с).
