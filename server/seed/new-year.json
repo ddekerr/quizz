@@ -631,42 +631,42 @@
       ]
     },
     {
-      "name": "Християнські хіти",
+      "name": "Вгадай інструмент",
       "questions": [
         {
           "points": 100,
           "type": "audio",
-          "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Amazing Grace.",
-          "note": "Приспів «Amazing Grace» (будь-яка версія, 15–20 с)."
+          "text": "🎵 Який це музичний інструмент?",
+          "answer": "Гітара.",
+          "note": "Звучить акустична гітара: щипок струн (5 с)."
         },
         {
           "points": 200,
           "type": "audio",
-          "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "How Great Is Our God — Chris Tomlin.",
-          "note": "Приспів «How Great Is Our God» (Chris Tomlin) (15–20 с)."
+          "text": "🎵 Який це музичний інструмент?",
+          "answer": "Скрипка.",
+          "note": "Звучить скрипка зі смичком і вібрато (5 с)."
         },
         {
           "points": 300,
           "type": "audio",
-          "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "10,000 Reasons (Bless the Lord) — Matt Redman.",
-          "note": "Приспів «10,000 Reasons» (Matt Redman) (15–20 с)."
+          "text": "🎵 Який це музичний інструмент?",
+          "answer": "Акордеон.",
+          "note": "Звучить акордеон: мелодія правою рукою, бас і акорди лівою (5 с)."
         },
         {
           "points": 400,
           "type": "audio",
-          "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "What a Beautiful Name — Hillsong Worship.",
-          "note": "Приспів «What a Beautiful Name» (Hillsong Worship) (15–20 с)."
+          "text": "🎵 Який це музичний інструмент?",
+          "answer": "Контрабас.",
+          "note": "Звучить контрабас, піццикато (5 с)."
         },
         {
           "points": 500,
           "type": "audio",
-          "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Oceans (Where Feet May Fail) — Hillsong United.",
-          "note": "Початок «Oceans» (Hillsong United) (15–20 с)."
+          "text": "🎵 Який це музичний інструмент?",
+          "answer": "Кларнет.",
+          "note": "Звучить кларнет (5 с)."
         }
       ]
     }

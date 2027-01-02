@@ -219,14 +219,14 @@
    500: Приспів «We Don’t Talk About Bruno» (Енканто) (15–20 с).
         Відповідь: We Don’t Talk About Bruno (Енканто).
 
-18. Християнські хіти
-   100: Приспів «Amazing Grace» (будь-яка версія, 15–20 с).
-        Відповідь: Amazing Grace.
-   200: Приспів «How Great Is Our God» (Chris Tomlin) (15–20 с).
-        Відповідь: How Great Is Our God — Chris Tomlin.
-   300: Приспів «10,000 Reasons» (Matt Redman) (15–20 с).
-        Відповідь: 10,000 Reasons (Bless the Lord) — Matt Redman.
-   400: Приспів «What a Beautiful Name» (Hillsong Worship) (15–20 с).
-        Відповідь: What a Beautiful Name — Hillsong Worship.
-   500: Початок «Oceans» (Hillsong United) (15–20 с).
-        Відповідь: Oceans (Where Feet May Fail) — Hillsong United.
+18. Вгадай інструмент
+   100: Звучить акустична гітара: щипок струн (5 с).
+        Відповідь: Гітара.
+   200: Звучить скрипка зі смичком і вібрато (5 с).
+        Відповідь: Скрипка.
+   300: Звучить акордеон: мелодія правою рукою, бас і акорди лівою (5 с).
+        Відповідь: Акордеон.
+   400: Звучить контрабас, піццикато (5 с).
+        Відповідь: Контрабас.
+   500: Звучить кларнет (5 с).
+        Відповідь: Кларнет.
