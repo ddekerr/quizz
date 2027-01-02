@@ -219,14 +219,14 @@
    500: Приспів «We Don’t Talk About Bruno» (Енканто) (15–20 с).
         Відповідь: We Don’t Talk About Bruno (Енканто).
 
-18. Українські хіти зараз
-   100: Приспів «Червоний мак» (Kolibri & Zlata Ko) (15–20 с).
-        Відповідь: Червоний мак — Kolibri & Zlata Ko.
-   200: Приспів «Не складається» (Макс Барських) (15–20 с).
-        Відповідь: Не складається — Макс Барських.
-   300: Приспів «А може ти мене полюбиш» (DNK) (15–20 с).
-        Відповідь: А може ти мене полюбиш — DNK.
-   400: Приспів «Енкарапіста» (Drevo) (15–20 с).
-        Відповідь: Енкарапіста — Drevo.
-   500: Приспів «Шо ти, шо ти» (Mila Pazik) (15–20 с).
-        Відповідь: Шо ти, шо ти — Mila Pazik.
+18. Християнські хіти
+   100: Приспів «Amazing Grace» (будь-яка версія, 15–20 с).
+        Відповідь: Amazing Grace.
+   200: Приспів «How Great Is Our God» (Chris Tomlin) (15–20 с).
+        Відповідь: How Great Is Our God — Chris Tomlin.
+   300: Приспів «10,000 Reasons» (Matt Redman) (15–20 с).
+        Відповідь: 10,000 Reasons (Bless the Lord) — Matt Redman.
+   400: Приспів «What a Beautiful Name» (Hillsong Worship) (15–20 с).
+        Відповідь: What a Beautiful Name — Hillsong Worship.
+   500: Початок «Oceans» (Hillsong United) (15–20 с).
+        Відповідь: Oceans (Where Feet May Fail) — Hillsong United.
