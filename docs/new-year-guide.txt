@@ -164,12 +164,12 @@
         Відповідь: Jingle Bells.
    200: Початок «Last Christmas» (Wham!) із характерним синтезатором (15–20 с).
         Відповідь: Last Christmas — Wham!
-   300: Приспів «Jingle Bell Rock» (Bobby Helms) (15–20 с).
-        Відповідь: Jingle Bell Rock — Bobby Helms (звучить у «Дівчатах-підлітках»).
+   300: Початок «Carol of the Bells» (будь-яка версія, 15–20 с).
+        Відповідь: Carol of the Bells (англомовна версія «Щедрика» Миколи Леонтовича).
    400: Приспів «Feliz Navidad» (José Feliciano) (15–20 с).
         Відповідь: Feliz Navidad — José Feliciano.
-   500: Початок «Underneath the Tree» (Kelly Clarkson) (15–20 с).
-        Відповідь: Underneath the Tree — Kelly Clarkson.
+   500: Приспів «Jingle Bell Rock» (Bobby Helms) (15–20 с).
+        Відповідь: Jingle Bell Rock — Bobby Helms (звучить у «Дівчатах-підлітках»).
 
 14. Українська сцена
    100: Приспів «Стефанія» (Kalush Orchestra), (15–20 с).

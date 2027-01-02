@@ -453,8 +453,8 @@
           "points": 300,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Jingle Bell Rock — Bobby Helms (звучить у «Дівчатах-підлітках»).",
-          "note": "Приспів «Jingle Bell Rock» (Bobby Helms) (15–20 с)."
+          "answer": "Carol of the Bells (англомовна версія «Щедрика» Миколи Леонтовича).",
+          "note": "Початок «Carol of the Bells» (будь-яка версія, 15–20 с)."
         },
         {
           "points": 400,
@@ -467,8 +467,8 @@
           "points": 500,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Underneath the Tree — Kelly Clarkson.",
-          "note": "Початок «Underneath the Tree» (Kelly Clarkson) (15–20 с)."
+          "answer": "Jingle Bell Rock — Bobby Helms (звучить у «Дівчатах-підлітках»).",
+          "note": "Приспів «Jingle Bell Rock» (Bobby Helms) (15–20 с)."
         }
       ]
     },
