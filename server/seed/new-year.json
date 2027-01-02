@@ -631,42 +631,42 @@
       ]
     },
     {
-      "name": "Хіти 90-х",
+      "name": "Хіти 2000-х",
       "questions": [
         {
           "points": 100,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Wannabe — Spice Girls.",
-          "note": "Приспів «Wannabe» (Spice Girls) (15–20 с)."
+          "answer": "I Gotta Feeling — The Black Eyed Peas.",
+          "note": "Приспів «I Gotta Feeling» (The Black Eyed Peas) (15–20 с)."
         },
         {
           "points": 200,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "I Want It That Way — Backstreet Boys.",
-          "note": "Приспів «I Want It That Way» (Backstreet Boys) (15–20 с)."
+          "answer": "Umbrella — Rihanna.",
+          "note": "Приспів «Umbrella» (Rihanna) (15–20 с)."
         },
         {
           "points": 300,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Barbie Girl — Aqua.",
-          "note": "Початок «Barbie Girl» (Aqua) (15–20 с)."
+          "answer": "In the End — Linkin Park.",
+          "note": "Початок «In the End» (Linkin Park): фортепіанний вступ (15–20 с)."
         },
         {
           "points": 400,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "Blue (Da Ba Dee) — Eiffel 65.",
-          "note": "Початок «Blue (Da Ba Dee)» (Eiffel 65) (15–20 с)."
+          "answer": "Hey Ya! — OutKast.",
+          "note": "Приспів «Hey Ya!» (OutKast) (15–20 с)."
         },
         {
           "points": 500,
           "type": "audio",
           "text": "🎵 Яка це пісня? Назвіть пісню чи виконавця або наспівайте.",
-          "answer": "What Is Love — Haddaway.",
-          "note": "Приспів «What Is Love» (Haddaway) (15–20 с)."
+          "answer": "Crazy — Gnarls Barkley.",
+          "note": "Початок «Crazy» (Gnarls Barkley) (15–20 с)."
         }
       ]
     }
